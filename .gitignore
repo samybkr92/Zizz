@@ -12,6 +12,7 @@ server/dist/
 .env.*.local
 
 # ── server data (secrets, DB files) ───────────────────
+data/
 server/data/*.secret
 server/data/*.apikey
 server/data/*.json
