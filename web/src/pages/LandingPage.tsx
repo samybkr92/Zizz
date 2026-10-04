@@ -86,18 +86,6 @@ function Ticker() {
     </div>
   );
 }
-
-/* ── Animated background orbs ── */
-function BackgroundOrbs() {
-  return (
-    <div className={styles.orbs} aria-hidden>
-      <div className={styles.orb1} />
-      <div className={styles.orb2} />
-      <div className={styles.orb3} />
-    </div>
-  );
-}
-
 /* ── Hero mini-chart (SVG sparkline) ── */
 function MiniChart() {
   const points = [52, 58, 54, 62, 60, 68, 64, 72, 70, 76, 73, 80, 78, 84, 82, 88];
@@ -112,22 +100,13 @@ function MiniChart() {
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className={styles.miniChart}>
       <defs>
         <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.01" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.01" />
         </linearGradient>
       </defs>
       <path d={area} fill="url(#chartGrad)" />
-      <path d={path} fill="none" stroke="url(#lineGrad)" strokeWidth="2.5" strokeLinecap="round" />
-      <defs>
-        <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#7C3AED" />
-          <stop offset="100%" stopColor="#06B6D4" />
-        </linearGradient>
-      </defs>
-      <circle cx={xs[xs.length - 1]} cy={ys[ys.length - 1]} r="4" fill="#06B6D4">
-        <animate attributeName="r" values="4;6;4" dur="1.5s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="1;0.5;1" dur="1.5s" repeatCount="indefinite" />
-      </circle>
+      <path d={path} fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+      <circle cx={xs[xs.length - 1]} cy={ys[ys.length - 1]} r="4" fill="#ffffff" />
     </svg>
   );
 }
@@ -138,23 +117,12 @@ export default function LandingPage() {
 
   return (
     <div className={styles.page}>
-      <BackgroundOrbs />
 
       {/* ── Navbar ── */}
       <nav className={styles.nav}>
         <div className={`container ${styles.navInner}`}>
           <Link to="/" className={styles.logo}>
-            <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
-              <defs>
-                <linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7C3AED" />
-                  <stop offset="100%" stopColor="#06B6D4" />
-                </linearGradient>
-              </defs>
-              <rect width="64" height="64" rx="16" fill="#0F0F1A" />
-              <path d="M14 16h28l-20 14h24M18 34l20-14" stroke="url(#lg)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M18 48h28L26 34h22" stroke="url(#lg)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <div className={styles.logoMark}>Z</div>
             <span>Zizz</span>
           </Link>
 
@@ -192,21 +160,21 @@ export default function LandingPage() {
       <section className={styles.hero}>
         <div className="container">
           <div className={styles.heroContent}>
-            <div className={`badge badge-violet animate-fade-up ${styles.heroBadge}`}>
+            <div className={`badge badge-gray  ${styles.heroBadge}`}>
               ⚡ Live FX Trading Platform
             </div>
 
-            <h1 className={`animate-fade-up delay-100 ${styles.heroTitle}`}>
+            <h1 className={` ${styles.heroTitle}`}>
               Exchange Currency at{' '}
-              <span className="gradient-text">Lightning Speed</span>
+              <span className="">Lightning Speed</span>
             </h1>
 
-            <p className={`animate-fade-up delay-200 ${styles.heroSub}`}>
+            <p className={` ${styles.heroSub}`}>
               Trade DZD, EUR, USD, GBP and CHF with real-time rates, instant execution,
               and full portfolio visibility — all in one beautiful platform.
             </p>
 
-            <div className={`animate-fade-up delay-300 ${styles.heroCtas}`}>
+            <div className={` ${styles.heroCtas}`}>
               <Link to="/register" className="btn btn-primary">
                 Start Trading Free →
               </Link>
@@ -215,14 +183,14 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <div className={`animate-fade-up delay-400 ${styles.heroStats}`}>
+            <div className={` ${styles.heroStats}`}>
               {[
                 { label: 'Currencies', value: '5' },
                 { label: 'Pairs', value: '7+' },
                 { label: 'Refresh Rate', value: '2s' },
               ].map(s => (
                 <div key={s.label} className={styles.heroStat}>
-                  <span className={`gradient-text ${styles.heroStatVal}`}>{s.value}</span>
+                  <span className={` ${styles.heroStatVal}`}>{s.value}</span>
                   <span className="text-muted">{s.label}</span>
                 </div>
               ))}
@@ -230,14 +198,14 @@ export default function LandingPage() {
           </div>
 
           {/* Hero Card */}
-          <div className={`animate-fade-up delay-200 animate-float ${styles.heroCard}`}>
+          <div className={`  ${styles.heroCard}`}>
             <div className="card">
               <div className={styles.heroCardHeader}>
-                <span className="badge badge-cyan">EUR / DZD</span>
+                <span className="badge badge-gray">EUR / DZD</span>
                 <span className="badge badge-green">● LIVE</span>
               </div>
               <div className={styles.heroCardPrice}>
-                <span className="mono gradient-text">156.70</span>
+                <span className="mono ">156.70</span>
                 <span className="badge badge-green">▲ 0.68%</span>
               </div>
               <MiniChart />
@@ -264,8 +232,8 @@ export default function LandingPage() {
       <section className={styles.section} id="features">
         <div className="container">
           <div className={`text-center ${styles.sectionHead}`}>
-            <div className="badge badge-violet" style={{ margin: '0 auto 16px' }}>Features</div>
-            <h2>Everything you need to <span className="gradient-text">trade smarter</span></h2>
+            <div className="badge badge-gray" style={{ margin: '0 auto 16px' }}>Features</div>
+            <h2>Everything you need to <span className="">trade smarter</span></h2>
             <p className="text-muted" style={{ maxWidth: 520, margin: '16px auto 0' }}>
               Zizz combines real-time data, secure infrastructure, and an intuitive interface
               so you can focus on what matters — making the right trades.
@@ -274,7 +242,7 @@ export default function LandingPage() {
 
           <div className={styles.featureGrid}>
             {FEATURES.map((f, i) => (
-              <div key={f.title} className={`card animate-fade-up delay-${(i % 3) * 100 + 100}`}>
+              <div key={f.title} className="card">
                 <div className={styles.featureIcon}>{f.icon}</div>
                 <h3 style={{ marginBottom: 8 }}>{f.title}</h3>
                 <p className="text-muted">{f.desc}</p>
@@ -285,11 +253,11 @@ export default function LandingPage() {
       </section>
 
       {/* ── How it works ── */}
-      <section className={styles.section} id="how" style={{ background: 'rgba(124,58,237,0.03)' }}>
+      <section className={styles.section} id="how" style={{ background: 'var(--bg-card)' }}>
         <div className="container">
           <div className={`text-center ${styles.sectionHead}`}>
-            <div className="badge badge-cyan" style={{ margin: '0 auto 16px' }}>Simple Process</div>
-            <h2>Get trading in <span className="gradient-text">3 easy steps</span></h2>
+            <div className="badge badge-gray" style={{ margin: '0 auto 16px' }}>Simple Process</div>
+            <h2>Get trading in <span className="">3 easy steps</span></h2>
           </div>
 
           <div className={styles.stepsGrid}>
@@ -310,7 +278,7 @@ export default function LandingPage() {
         <div className="container">
           <div className={`text-center ${styles.sectionHead}`}>
             <div className="badge badge-green" style={{ margin: '0 auto 16px' }}>● Live</div>
-            <h2>Live <span className="gradient-text">Market Rates</span></h2>
+            <h2>Live <span className="">Market Rates</span></h2>
             <p className="text-muted" style={{ maxWidth: 420, margin: '16px auto 0' }}>
               Rates update every 2 seconds. Sign in to start trading.
             </p>
@@ -363,17 +331,7 @@ export default function LandingPage() {
         <div className="container">
           <div className={styles.footerInner}>
             <div className={styles.footerBrand}>
-              <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                <defs>
-                  <linearGradient id="flg" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#7C3AED" />
-                    <stop offset="100%" stopColor="#06B6D4" />
-                  </linearGradient>
-                </defs>
-                <rect width="64" height="64" rx="16" fill="#0F0F1A" />
-                <path d="M14 16h28l-20 14h24M18 34l20-14" stroke="url(#flg)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M18 48h28L26 34h22" stroke="url(#flg)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <div className={styles.logoMark}>Z</div>
               <span style={{ fontWeight: 700 }}>Zizz</span>
             </div>
             <p className="text-dim" style={{ fontSize: 13 }}>

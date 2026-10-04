@@ -27,29 +27,14 @@ export default function Login() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.orbs} aria-hidden>
-        <div className={styles.orb1} />
-        <div className={styles.orb2} />
-      </div>
-
       <div className={styles.formWrap}>
-        <Link to="/" className={styles.backLink}>← Back to Zizz</Link>
+        <Link to="/" className={styles.backLink}>← Back</Link>
 
         <div className={styles.formCard}>
           <div className={styles.formHeader}>
-            <svg width="48" height="48" viewBox="0 0 64 64" fill="none" style={{ margin: '0 auto 16px', display: 'block' }}>
-              <defs>
-                <linearGradient id="alg" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7C3AED" />
-                  <stop offset="100%" stopColor="#06B6D4" />
-                </linearGradient>
-              </defs>
-              <rect width="64" height="64" rx="16" fill="#0F0F1A" />
-              <path d="M14 16h28l-20 14h24M18 34l20-14" stroke="url(#alg)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M18 48h28L26 34h22" stroke="url(#alg)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <h1 className={styles.formTitle}>Welcome back</h1>
-            <p className="text-muted">Sign in to your Zizz account</p>
+            <div className={styles.logo}>Z</div>
+            <h1 className={styles.formTitle}>Sign in</h1>
+            <p className={styles.formSub}>Welcome back to Zizz</p>
           </div>
 
           {error && <div className={styles.errorBanner}>{error}</div>}
@@ -85,14 +70,15 @@ export default function Login() {
               type="submit"
               className={`btn btn-primary w-full ${loading ? styles.loading : ''}`}
               disabled={loading}
+              style={{ marginTop: 4 }}
             >
-              {loading ? <span className={styles.spinner} /> : null}
+              {loading ? <span className="spinner" /> : null}
               {loading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
 
           <p className={styles.switchLink}>
-            Don't have an account? <Link to="/register">Create one →</Link>
+            No account? <Link to="/register">Create one</Link>
           </p>
         </div>
       </div>

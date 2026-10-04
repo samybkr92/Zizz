@@ -259,15 +259,7 @@ function getWeekKey(): string {
 /* ================================================================== */
 
 async function main() {
-  try {
-    await connectDB();
-  } catch (err) {
-    console.error('[zizz] Failed to connect to DB, continuing in degraded mode:', err);
-  }
-  startMarket();
-  resumeSieveJobs();
-
-  // Only listen if not imported as a module (e.g., local dev)
+  // Listen immediately for incoming requests
   if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
     const server = app.listen(PORT, () => {
       console.log(`[zizz] Server listening on http://localhost:${PORT}`);
@@ -283,6 +275,14 @@ async function main() {
       });
     }
   }
+
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error('[zizz] DB init notice:', err);
+  }
+  startMarket();
+  resumeSieveJobs();
 }
 
 // Ensure the db connects for serverless too
