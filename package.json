@@ -14,5 +14,9 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
-  }
+  },
+  "workspaces": [
+    "server",
+    "web"
+  ]
 }
