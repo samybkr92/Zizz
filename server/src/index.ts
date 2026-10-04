@@ -259,26 +259,40 @@ function getWeekKey(): string {
 /* ================================================================== */
 
 async function main() {
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error('[zizz] Failed to connect to DB, continuing in degraded mode:', err);
+  }
   startMarket();
   resumeSieveJobs();
 
-  const server = app.listen(PORT, () => {
-    console.log(`[zizz] Server listening on http://localhost:${PORT}`);
-  });
-
-  for (const sig of ['SIGINT', 'SIGTERM']) {
-    process.on(sig, async () => {
-      console.log(`[zizz] Shutting down…`);
-      server.close();
-      stopMarket();
-      stopSieveJobs();
-      process.exit(0);
+  // Only listen if not imported as a module (e.g., local dev)
+  if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+    const server = app.listen(PORT, () => {
+      console.log(`[zizz] Server listening on http://localhost:${PORT}`);
     });
+
+    for (const sig of ['SIGINT', 'SIGTERM']) {
+      process.on(sig, async () => {
+        console.log(`[zizz] Shutting down…`);
+        server.close();
+        stopMarket();
+        stopSieveJobs();
+        process.exit(0);
+      });
+    }
   }
+}
+
+// Ensure the db connects for serverless too
+if (process.env.VERCEL) {
+  connectDB().catch(console.error);
 }
 
 main().catch(err => {
   console.error('[zizz] Fatal startup error:', err);
-  process.exit(1);
+  if (!process.env.VERCEL) process.exit(1);
 });
+
+export default app;

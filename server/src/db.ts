@@ -151,7 +151,10 @@ export const db = {
 };
 
 class SieveShimStatement {
-  constructor(private sql: string) {}
+  private sql: string;
+  constructor(sql: string) {
+    this.sql = sql;
+  }
 
   /** SELECT single row */
   get(...args: unknown[]): unknown {

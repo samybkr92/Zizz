@@ -34,3 +34,5 @@ npm-debug.log*
 
 # ── misc ──────────────────────────────────────────────
 .freebuff/
+.vercel
+.env*
