@@ -1,0 +1,36 @@
+# ── dependencies ──────────────────────────────────────
+node_modules/
+.npm/
+
+# ── build outputs ─────────────────────────────────────
+web/dist/
+server/dist/
+
+# ── environment ───────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── server data (secrets, DB files) ───────────────────
+server/data/*.secret
+server/data/*.apikey
+server/data/*.json
+server/data/*.db
+server/data/*.db-shm
+server/data/*.db-wal
+server/data/sieve-login.log
+
+# ── OS / editor ───────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# ── logs ──────────────────────────────────────────────
+*.log
+npm-debug.log*
+
+# ── misc ──────────────────────────────────────────────
+.freebuff/

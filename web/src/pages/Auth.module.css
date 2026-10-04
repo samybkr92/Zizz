@@ -1,0 +1,125 @@
+/* Auth.module.css — shared by Login & Register */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.orb1 {
+  position: absolute;
+  width: 500px; height: 500px;
+  background: #7C3AED;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.2;
+  top: -150px; right: -100px;
+  animation: floatOrb 8s ease-in-out infinite;
+}
+.orb2 {
+  position: absolute;
+  width: 350px; height: 350px;
+  background: #06B6D4;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.15;
+  bottom: 0; left: -80px;
+  animation: floatOrb 10s ease-in-out infinite reverse;
+}
+
+.formWrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.backLink {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.backLink:hover { color: var(--text); }
+
+.formCard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(124,58,237,0.08);
+}
+
+.formHeader { text-align: center; margin-bottom: 32px; }
+.formTitle { font-size: 26px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+
+.errorBanner {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 10px;
+  color: #FCA5A5;
+  padding: 12px 16px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.form { display: flex; flex-direction: column; gap: 20px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.startingBalance {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(16,185,129,0.08);
+  border: 1px solid rgba(16,185,129,0.2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.startingBalance strong { color: var(--green); }
+
+.loading { opacity: 0.7; cursor: not-allowed; }
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.switchLink {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.switchLink a { color: var(--violet-light); text-decoration: none; font-weight: 600; }
+.switchLink a:hover { text-decoration: underline; }
+
+@keyframes floatOrb {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
