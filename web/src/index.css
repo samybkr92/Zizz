@@ -21,14 +21,15 @@
   --radius:       12px;
   --radius-sm:    8px;
   --radius-xs:    6px;
-  --font-mono:    'SF Mono', 'Fira Code', 'Consolas', monospace;
+  --font-sans:    'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:    'Space Mono', 'SF Mono', 'Fira Code', monospace;
 }
 
 html { scroll-behavior: smooth; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

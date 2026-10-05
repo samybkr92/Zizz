@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './LandingPage.module.css';
 
-/* ── Animated ticker data (static demo values) ── */
 const PAIRS = [
   { pair: 'EUR/USD', price: 1.1625, change: +0.23 },
   { pair: 'GBP/USD', price: 1.3410, change: -0.11 },
@@ -13,72 +12,26 @@ const PAIRS = [
 ];
 
 const FEATURES = [
-  {
-    icon: '⚡',
-    title: 'Lightning Fast',
-    desc: 'Trades execute in milliseconds with live market rates refreshed every 2 seconds.',
-  },
-  {
-    icon: '🔒',
-    title: 'Bank-Grade Security',
-    desc: 'JWT auth, scrypt password hashing, and end-to-end encryption keep your funds safe.',
-  },
-  {
-    icon: '📊',
-    title: 'Live FX Charts',
-    desc: 'Full OHLC candlestick charts across 1m, 1h and 1d timeframes for every pair.',
-  },
-  {
-    icon: '🌍',
-    title: 'Multi-Currency',
-    desc: 'Trade DZD, EUR, USD, GBP and CHF — with more currencies coming soon.',
-  },
-  {
-    icon: '💳',
-    title: 'Virtual Wallets',
-    desc: 'Separate wallets per currency. Track balances and history in one place.',
-  },
-  {
-    icon: '📈',
-    title: 'Smart Limits',
-    desc: 'Weekly exchange allowances help you manage risk and stay within budget.',
-  },
+  { n: '01', title: 'Live Rates', desc: 'OHLC candlestick charts across 1m, 1h and 1d timeframes. Rates refresh every 2 seconds.' },
+  { n: '02', title: 'Instant Execution', desc: 'Trades process in milliseconds. No slippage. No delays. Every order fills at the quoted price.' },
+  { n: '03', title: 'Multi-Currency', desc: 'Five currencies. Seven pairs. DZD, EUR, USD, GBP and CHF — all in one unified platform.' },
+  { n: '04', title: 'Secure by Default', desc: 'JWT authentication, scrypt password hashing, and encrypted storage protect every account.' },
+  { n: '05', title: 'Virtual Wallets', desc: 'Separate balance per currency. Full transaction history. Real-time portfolio view.' },
+  { n: '06', title: 'Smart Limits', desc: 'Weekly exchange allowances and risk controls built directly into the execution engine.' },
 ];
 
-const STEPS = [
-  { n: '01', title: 'Create Account', desc: 'Sign up in 30 seconds — no KYC, no waiting.' },
-  { n: '02', title: 'Fund Your Wallet', desc: 'Start with 100,000 DA virtual balance, ready to trade.' },
-  { n: '03', title: 'Trade Instantly', desc: 'Pick a pair, enter an amount, and execute at live rates.' },
-];
-
-/* ── Ticker component ── */
+/* ── Ticker ── */
 function Ticker() {
-  const [offset, setOffset] = useState(0);
-  const rafRef = useRef<number>(0);
-  const startRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    function animate(ts: number) {
-      if (!startRef.current) startRef.current = ts;
-      const elapsed = ts - startRef.current;
-      setOffset((elapsed * 0.03) % 100);
-      rafRef.current = requestAnimationFrame(animate);
-    }
-    rafRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, []);
-
-  const items = [...PAIRS, ...PAIRS]; // doubled for seamless loop
-
+  const items = [...PAIRS, ...PAIRS, ...PAIRS];
   return (
     <div className={styles.ticker}>
-      <div className={styles.tickerTrack} style={{ transform: `translateX(-${offset}%)` }}>
+      <div className={styles.tickerTrack}>
         {items.map((p, i) => (
           <span key={i} className={styles.tickerItem}>
             <span className={styles.tickerPair}>{p.pair}</span>
             <span className={styles.tickerPrice}>{p.price.toFixed(p.price > 10 ? 2 : 4)}</span>
             <span className={p.change >= 0 ? styles.tickerUp : styles.tickerDown}>
-              {p.change >= 0 ? '▲' : '▼'} {Math.abs(p.change).toFixed(2)}%
+              {p.change >= 0 ? '+' : ''}{p.change.toFixed(2)}%
             </span>
           </span>
         ))}
@@ -86,260 +39,280 @@ function Ticker() {
     </div>
   );
 }
-/* ── Hero mini-chart (SVG sparkline) ── */
-function MiniChart() {
-  const points = [52, 58, 54, 62, 60, 68, 64, 72, 70, 76, 73, 80, 78, 84, 82, 88];
-  const w = 320;
-  const h = 100;
-  const xs = points.map((_, i) => (i / (points.length - 1)) * w);
-  const ys = points.map(v => h - ((v - 50) / 40) * h);
-  const path = xs.map((x, i) => `${i === 0 ? 'M' : 'L'} ${x} ${ys[i]}`).join(' ');
-  const area = `${path} L ${w} ${h} L 0 ${h} Z`;
 
+/* ── Animated sparkline ── */
+function Sparkline() {
+  const pts = [40, 47, 44, 52, 48, 57, 53, 63, 59, 68, 65, 72, 70, 78, 75, 82];
+  const W = 300, H = 80;
+  const xs = pts.map((_, i) => (i / (pts.length - 1)) * W);
+  const min = Math.min(...pts), max = Math.max(...pts);
+  const ys = pts.map(v => H - ((v - min) / (max - min)) * H);
+  const d = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join(' ');
+  const area = `${d} L${W} ${H} L0 ${H} Z`;
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className={styles.miniChart}>
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className={styles.sparkline}>
       <defs>
-        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.01" />
+        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.15" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={area} fill="url(#chartGrad)" />
-      <path d={path} fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
-      <circle cx={xs[xs.length - 1]} cy={ys[ys.length - 1]} r="4" fill="#ffffff" />
+      <path d={area} fill="url(#sg)" />
+      <path d={d} fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={xs[xs.length-1]} cy={ys[ys.length-1]} r="3.5" fill="#fff" />
     </svg>
   );
 }
 
-/* ── Main component ── */
+/* ── Live rate counter animation ── */
+function Counter({ to, suffix = '' }: { to: number; suffix?: string }) {
+  const [val, setVal] = useState(0);
+  const ref = useRef<number>(0);
+  useEffect(() => {
+    const start = performance.now();
+    const dur = 1400;
+    function frame(ts: number) {
+      const p = Math.min((ts - start) / dur, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      setVal(Math.round(ease * to));
+      if (p < 1) ref.current = requestAnimationFrame(frame);
+    }
+    ref.current = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(ref.current);
+  }, [to]);
+  return <>{val}{suffix}</>;
+}
+
 export default function LandingPage() {
-  const [mobileMenu, setMobileMenu] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <div className={styles.page}>
 
-      {/* ── Navbar ── */}
+      {/* ── Nav ── */}
       <nav className={styles.nav}>
-        <div className={`container ${styles.navInner}`}>
+        <div className={styles.navInner}>
           <Link to="/" className={styles.logo}>
-            <div className={styles.logoMark}>Z</div>
-            <span>Zizz</span>
+            <span className={styles.logoZ}>Z</span>
+            <span>ZIZZ</span>
           </Link>
 
           <div className={styles.navLinks}>
             <a href="#features">Features</a>
-            <a href="#how">How it works</a>
-            <a href="#rates">Live Rates</a>
+            <a href="#how">Process</a>
+            <a href="#rates">Markets</a>
           </div>
 
-          <div className={styles.navCta}>
-            <Link to="/login" className="btn btn-ghost btn-sm">Sign In</Link>
-            <Link to="/register" className="btn btn-primary btn-sm">Get Started</Link>
+          <div className={styles.navActions}>
+            <Link to="/login" className={styles.navSignIn}>Sign in</Link>
+            <Link to="/register" className={styles.navCta}>Get started</Link>
           </div>
 
-          <button className={styles.hamburger} onClick={() => setMobileMenu(v => !v)} aria-label="Menu">
-            <span /><span /><span />
+          <button className={styles.burger} onClick={() => setMenuOpen(v => !v)} aria-label="Menu">
+            <span className={menuOpen ? styles.burgerOpen : ''} />
+            <span className={menuOpen ? styles.burgerOpen : ''} />
           </button>
         </div>
 
-        {mobileMenu && (
-          <div className={styles.mobileMenu}>
-            <a href="#features" onClick={() => setMobileMenu(false)}>Features</a>
-            <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
-            <a href="#rates" onClick={() => setMobileMenu(false)}>Live Rates</a>
-            <Link to="/login" onClick={() => setMobileMenu(false)}>Sign In</Link>
-            <Link to="/register" className="btn btn-primary" onClick={() => setMobileMenu(false)}>Get Started</Link>
+        {menuOpen && (
+          <div className={styles.mobileNav}>
+            <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
+            <a href="#how" onClick={() => setMenuOpen(false)}>Process</a>
+            <a href="#rates" onClick={() => setMenuOpen(false)}>Markets</a>
+            <Link to="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
+            <Link to="/register" className={styles.navCta} onClick={() => setMenuOpen(false)}>Get started</Link>
           </div>
         )}
       </nav>
 
-      {/* ── Ticker bar ── */}
+      {/* ── Ticker ── */}
       <Ticker />
 
       {/* ── Hero ── */}
       <section className={styles.hero}>
-        <div className="container">
-          <div className={styles.heroContent}>
-            <div className={`badge badge-gray  ${styles.heroBadge}`}>
-              ⚡ Live FX Trading Platform
-            </div>
+        <div className={styles.heroInner}>
 
-            <h1 className={` ${styles.heroTitle}`}>
-              Exchange Currency at{' '}
-              <span className="">Lightning Speed</span>
+          {/* Left */}
+          <div className={styles.heroLeft}>
+            <p className={styles.heroPre}>CURRENCY EXCHANGE PLATFORM</p>
+            <h1 className={styles.heroH1}>
+              Trade at the<br />
+              <em>speed of now.</em>
             </h1>
-
-            <p className={` ${styles.heroSub}`}>
-              Trade DZD, EUR, USD, GBP and CHF with real-time rates, instant execution,
-              and full portfolio visibility — all in one beautiful platform.
+            <p className={styles.heroDesc}>
+              Real-time FX rates. Instant execution. Five currencies,
+              seven pairs — all in one clean interface.
             </p>
-
-            <div className={` ${styles.heroCtas}`}>
-              <Link to="/register" className="btn btn-primary">
-                Start Trading Free →
-              </Link>
-              <Link to="/login" className="btn btn-ghost">
-                Sign In
-              </Link>
+            <div className={styles.heroBtns}>
+              <Link to="/register" className={styles.btnPrimary}>Start trading free</Link>
+              <Link to="/login" className={styles.btnGhost}>Sign in →</Link>
             </div>
-
-            <div className={` ${styles.heroStats}`}>
-              {[
-                { label: 'Currencies', value: '5' },
-                { label: 'Pairs', value: '7+' },
-                { label: 'Refresh Rate', value: '2s' },
-              ].map(s => (
-                <div key={s.label} className={styles.heroStat}>
-                  <span className={` ${styles.heroStatVal}`}>{s.value}</span>
-                  <span className="text-muted">{s.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Hero Card */}
-          <div className={`  ${styles.heroCard}`}>
-            <div className="card">
-              <div className={styles.heroCardHeader}>
-                <span className="badge badge-gray">EUR / DZD</span>
-                <span className="badge badge-green">● LIVE</span>
+            <div className={styles.heroMetrics}>
+              <div className={styles.heroMetric}>
+                <span className={styles.heroMetricVal}><Counter to={5} />+</span>
+                <span className={styles.heroMetricLabel}>Currencies</span>
               </div>
-              <div className={styles.heroCardPrice}>
-                <span className="mono ">156.70</span>
-                <span className="badge badge-green">▲ 0.68%</span>
+              <div className={styles.heroMetricDivider} />
+              <div className={styles.heroMetric}>
+                <span className={styles.heroMetricVal}><Counter to={7} />+</span>
+                <span className={styles.heroMetricLabel}>Pairs</span>
               </div>
-              <MiniChart />
-              <div className={styles.heroCardFooter}>
-                <div>
-                  <p className="text-muted" style={{ fontSize: 12 }}>24h High</p>
-                  <p className="mono" style={{ fontWeight: 600 }}>157.42</p>
-                </div>
-                <div>
-                  <p className="text-muted" style={{ fontSize: 12 }}>24h Low</p>
-                  <p className="mono" style={{ fontWeight: 600 }}>155.88</p>
-                </div>
-                <div>
-                  <p className="text-muted" style={{ fontSize: 12 }}>Volume</p>
-                  <p className="mono" style={{ fontWeight: 600 }}>84.2k</p>
-                </div>
+              <div className={styles.heroMetricDivider} />
+              <div className={styles.heroMetric}>
+                <span className={styles.heroMetricVal}><Counter to={2} />s</span>
+                <span className={styles.heroMetricLabel}>Refresh</span>
               </div>
             </div>
           </div>
+
+          {/* Right — floating card */}
+          <div className={styles.heroRight}>
+            <div className={styles.floatCard}>
+              <div className={styles.fcTop}>
+                <div>
+                  <p className={styles.fcLabel}>EUR / DZD</p>
+                  <p className={styles.fcPrice}>156.70</p>
+                </div>
+                <span className={styles.fcBadge}>LIVE</span>
+              </div>
+              <Sparkline />
+              <div className={styles.fcStats}>
+                <div>
+                  <p className={styles.fcStatLabel}>24H HIGH</p>
+                  <p className={styles.fcStatVal}>157.42</p>
+                </div>
+                <div>
+                  <p className={styles.fcStatLabel}>24H LOW</p>
+                  <p className={styles.fcStatVal}>155.88</p>
+                </div>
+                <div>
+                  <p className={styles.fcStatLabel}>CHANGE</p>
+                  <p className={styles.fcStatVal + ' ' + styles.fcUp}>+0.68%</p>
+                </div>
+              </div>
+              <Link to="/register" className={styles.fcBtn}>Trade now</Link>
+            </div>
+
+            {/* Decorative mini cards */}
+            <div className={styles.miniCard1}>
+              <span className={styles.mcLabel}>USD/DZD</span>
+              <span className={styles.mcVal}>134.85</span>
+              <span className={styles.mcUp}>+0.45%</span>
+            </div>
+            <div className={styles.miniCard2}>
+              <span className={styles.mcLabel}>GBP/USD</span>
+              <span className={styles.mcVal}>1.3410</span>
+              <span className={styles.mcDown}>−0.11%</span>
+            </div>
+          </div>
+
         </div>
       </section>
 
       {/* ── Features ── */}
-      <section className={styles.section} id="features">
-        <div className="container">
-          <div className={`text-center ${styles.sectionHead}`}>
-            <div className="badge badge-gray" style={{ margin: '0 auto 16px' }}>Features</div>
-            <h2>Everything you need to <span className="">trade smarter</span></h2>
-            <p className="text-muted" style={{ maxWidth: 520, margin: '16px auto 0' }}>
-              Zizz combines real-time data, secure infrastructure, and an intuitive interface
-              so you can focus on what matters — making the right trades.
-            </p>
+      <section className={styles.features} id="features">
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <p className={styles.sectionPre}>FEATURES</p>
+            <h2 className={styles.sectionH2}>Built for serious traders.</h2>
           </div>
-
-          <div className={styles.featureGrid}>
-            {FEATURES.map((f, i) => (
-              <div key={f.title} className="card">
-                <div className={styles.featureIcon}>{f.icon}</div>
-                <h3 style={{ marginBottom: 8 }}>{f.title}</h3>
-                <p className="text-muted">{f.desc}</p>
+          <div className={styles.featGrid}>
+            {FEATURES.map(f => (
+              <div key={f.n} className={styles.featCard}>
+                <span className={styles.featNum}>{f.n}</span>
+                <h3 className={styles.featTitle}>{f.title}</h3>
+                <p className={styles.featDesc}>{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── How it works ── */}
-      <section className={styles.section} id="how" style={{ background: 'var(--bg-card)' }}>
-        <div className="container">
-          <div className={`text-center ${styles.sectionHead}`}>
-            <div className="badge badge-gray" style={{ margin: '0 auto 16px' }}>Simple Process</div>
-            <h2>Get trading in <span className="">3 easy steps</span></h2>
+      {/* ── Process ── */}
+      <section className={styles.process} id="how">
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <p className={styles.sectionPre}>HOW IT WORKS</p>
+            <h2 className={styles.sectionH2}>Three steps. Zero friction.</h2>
           </div>
-
-          <div className={styles.stepsGrid}>
-            {STEPS.map((s, i) => (
-              <div key={s.n} className={styles.step}>
-                <div className={styles.stepNum}>{s.n}</div>
-                {i < STEPS.length - 1 && <div className={styles.stepLine} />}
-                <h3 style={{ marginBottom: 8 }}>{s.title}</h3>
-                <p className="text-muted">{s.desc}</p>
+          <div className={styles.processGrid}>
+            {[
+              { n: '01', t: 'Create Account', d: 'Sign up in under 30 seconds. No KYC. No waiting.' },
+              { n: '02', t: 'Fund Wallet',     d: 'You start with 100,000 DA in virtual balance, ready to use.' },
+              { n: '03', t: 'Trade',           d: 'Pick a pair, enter an amount, and execute at live market rates.' },
+            ].map((s, i, arr) => (
+              <div key={s.n} className={styles.processStep}>
+                <div className={styles.processLeft}>
+                  <span className={styles.processNum}>{s.n}</span>
+                  {i < arr.length - 1 && <div className={styles.processLine} />}
+                </div>
+                <div className={styles.processBody}>
+                  <h3 className={styles.processTitle}>{s.t}</h3>
+                  <p className={styles.processDesc}>{s.d}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Live Rates Table ── */}
-      <section className={styles.section} id="rates">
-        <div className="container">
-          <div className={`text-center ${styles.sectionHead}`}>
-            <div className="badge badge-green" style={{ margin: '0 auto 16px' }}>● Live</div>
-            <h2>Live <span className="">Market Rates</span></h2>
-            <p className="text-muted" style={{ maxWidth: 420, margin: '16px auto 0' }}>
-              Rates update every 2 seconds. Sign in to start trading.
-            </p>
+      {/* ── Markets ── */}
+      <section className={styles.markets} id="rates">
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <p className={styles.sectionPre}>MARKETS</p>
+            <h2 className={styles.sectionH2}>Live market rates.</h2>
           </div>
-
-          <div className="card" style={{ overflowX: 'auto' }}>
-            <table className={styles.ratesTable}>
-              <thead>
-                <tr>
-                  <th>Pair</th>
-                  <th>Price</th>
-                  <th>24h Change</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PAIRS.map(p => (
-                  <tr key={p.pair}>
-                    <td><strong>{p.pair}</strong></td>
-                    <td className="mono">{p.price.toFixed(p.price > 10 ? 2 : 4)}</td>
-                    <td className={p.change >= 0 ? 'text-green' : 'text-red'}>
-                      {p.change >= 0 ? '▲' : '▼'} {Math.abs(p.change).toFixed(2)}%
-                    </td>
-                    <td>
-                      <Link to="/register" className="btn btn-primary btn-sm">Trade</Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className={styles.marketsTable}>
+            <div className={styles.tableHead}>
+              <span>PAIR</span>
+              <span>PRICE</span>
+              <span>24H</span>
+              <span />
+            </div>
+            {PAIRS.map(p => (
+              <div key={p.pair} className={styles.tableRow}>
+                <span className={styles.tablePair}>{p.pair}</span>
+                <span className={styles.tablePrice}>{p.price.toFixed(p.price > 10 ? 2 : 4)}</span>
+                <span className={p.change >= 0 ? styles.tableUp : styles.tableDown}>
+                  {p.change >= 0 ? '+' : ''}{p.change.toFixed(2)}%
+                </span>
+                <Link to="/register" className={styles.tableBtn}>Trade</Link>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── CTA Banner ── */}
-      <section className={styles.ctaBanner}>
-        <div className="container">
-          <div className={styles.ctaInner}>
-            <h2>Ready to start trading?</h2>
-            <p className="text-muted">Join thousands of traders already using Zizz.</p>
-            <Link to="/register" className="btn btn-primary" style={{ marginTop: 24 }}>
-              Create Free Account →
-            </Link>
+      {/* ── CTA ── */}
+      <section className={styles.cta}>
+        <div className={styles.container}>
+          <div className={styles.ctaBox}>
+            <p className={styles.sectionPre}>START NOW</p>
+            <h2 className={styles.ctaH2}>Ready to trade?</h2>
+            <p className={styles.ctaDesc}>
+              Create your account in seconds and start with a virtual balance of 100,000 DA.
+            </p>
+            <Link to="/register" className={styles.btnPrimary}>Create free account</Link>
           </div>
         </div>
       </section>
 
       {/* ── Footer ── */}
       <footer className={styles.footer}>
-        <div className="container">
+        <div className={styles.container}>
           <div className={styles.footerInner}>
-            <div className={styles.footerBrand}>
-              <div className={styles.logoMark}>Z</div>
-              <span style={{ fontWeight: 700 }}>Zizz</span>
+            <div className={styles.footerLogo}>
+              <span className={styles.logoZ}>Z</span>
+              <span>ZIZZ</span>
             </div>
-            <p className="text-dim" style={{ fontSize: 13 }}>
-              © {new Date().getFullYear()} Zizz. Demo trading platform — virtual funds only.
+            <p className={styles.footerNote}>
+              © {new Date().getFullYear()} Zizz — Demo platform. Virtual funds only.
             </p>
           </div>
         </div>
       </footer>
+
     </div>
   );
 }
