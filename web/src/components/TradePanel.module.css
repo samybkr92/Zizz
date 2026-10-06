@@ -65,6 +65,12 @@
 .up { color: #ffffff; }
 .down { color: #888888; }
 
+/* Two columns of label-plus-rate do not fit a phone without truncating the rate,
+   which is the one number in the row worth reading. Stack them instead. */
+@media (max-width: 560px) {
+  .quote { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+}
+
 .hint, .error, .success {
   display: flex; align-items: center; gap: 7px; margin: 0;
   font-size: 12px; padding: 9px 12px; border-radius: var(--radius-sm);

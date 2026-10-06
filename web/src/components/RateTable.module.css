@@ -52,3 +52,11 @@
 .clean { color: var(--text-dim); }
 
 .footnote { margin: 0; font-size: 10px; line-height: 1.6; color: var(--text-dim); }
+
+/* On a phone the three columns at their desktop widths push the premium off the
+   card edge. Narrow the numeric columns rather than letting them clip. */
+@media (max-width: 560px) {
+  .tableHead, .row { grid-template-columns: minmax(0, 1fr) 76px 58px; gap: 6px; }
+  .cellRate { font-size: 11px; }
+  .list { max-height: none; }
+}

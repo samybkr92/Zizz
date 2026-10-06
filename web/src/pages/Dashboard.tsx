@@ -196,6 +196,11 @@ export default function Dashboard() {
               <IconBell size={17} />
               {notifications.length > 0 && <span className={styles.badge}>{Math.min(notifications.length, 9)}</span>}
             </button>
+            {/* The sidebar rail carries sign-out on desktop, but it is hidden on a phone,
+                which otherwise leaves no way out of the session. */}
+            <button className={styles.topIconBtnMobile} onClick={handleLogout} aria-label="Sign out">
+              <IconLogout size={17} />
+            </button>
           </div>
         </header>
 
