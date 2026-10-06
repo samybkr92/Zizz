@@ -193,23 +193,80 @@ const memWeeklyUsage = new InMemoryCollection<WeeklyUsageDoc>();
 const memCandles = new InMemoryCollection<CandleDoc>();
 const memSieveScrapes = new InMemoryCollection<SieveScrapeDoc>();
 
+/** True once a connection attempt has decided between MongoDB and the memory store. */
+let _resolved = false;
+/** Shared across callers so concurrent requests open one connection, not many. */
+let _connecting: Promise<Db | null> | null = null;
+
+/** Production must never run on the memory store: accounts would vanish on restart. */
+const REQUIRE_MONGO =
+  process.env.ZIZZ_REQUIRE_MONGO === '1' ||
+  process.env.NODE_ENV === 'production' ||
+  Boolean(process.env.VERCEL);
+
+export function usingMemoryStore(): boolean {
+  return _resolved && _db === null;
+}
+
+export function dbStatus(): { store: 'mongodb' | 'memory'; database: string | null; durable: boolean } {
+  return _db
+    ? { store: 'mongodb', database: DB_NAME, durable: true }
+    : { store: 'memory', database: null, durable: false };
+}
+
 export async function connectDB(): Promise<Db | null> {
   if (_db) return _db;
-  try {
-    _client = new MongoClient(MONGO_URI, {
-      serverSelectionTimeoutMS: 2_000,
-      connectTimeoutMS: 2_000,
-    });
-    await _client.connect();
-    _db = _client.db(DB_NAME);
-    await ensureIndexes(_db);
-    console.log(`[db] Connected to MongoDB: ${DB_NAME}`);
-    return _db;
-  } catch (err: any) {
-    console.log(`[db] MongoDB unavailable (${err.message}). Using zero-config in-memory store.`);
-    _db = null;
-    return null;
-  }
+  if (_connecting) return _connecting;
+
+  _connecting = (async () => {
+    try {
+      _client = new MongoClient(MONGO_URI, {
+        serverSelectionTimeoutMS: 5_000,
+        connectTimeoutMS: 5_000,
+      });
+      await _client.connect();
+      _db = _client.db(DB_NAME);
+      await ensureIndexes(_db);
+      _resolved = true;
+      console.log(`[db] Connected to MongoDB: ${DB_NAME}`);
+      return _db;
+    } catch (err: any) {
+      _client = null;
+      _db = null;
+      _resolved = true;
+
+      // Falling back silently is how accounts disappear: the API keeps answering,
+      // registrations appear to succeed, and everything is lost on the next restart.
+      // That is tolerable while developing and never in production.
+      if (REQUIRE_MONGO) {
+        console.error(
+          `[db] FATAL: MongoDB is required here but unreachable at ${redactUri(MONGO_URI)}\n` +
+          `[db] ${err.message}\n` +
+          `[db] Set MONGODB_URI to a reachable cluster. Refusing to start on a non-durable store.`,
+        );
+        throw new Error(`mongodb_unavailable: ${err.message}`);
+      }
+
+      console.warn(
+        `[db] ================================================================\n` +
+        `[db] WARNING: MongoDB unreachable at ${redactUri(MONGO_URI)}.\n` +
+        `[db] ${err.message}\n` +
+        `[db] Running on an IN-MEMORY store: accounts, wallets and trades are\n` +
+        `[db] DISCARDED when this process stops. Start MongoDB to keep them.\n` +
+        `[db] ================================================================`,
+      );
+      return null;
+    } finally {
+      _connecting = null;
+    }
+  })();
+
+  return _connecting;
+}
+
+/** Strip any password before a connection string reaches a log. */
+function redactUri(uri: string): string {
+  return uri.replace(/\/\/([^:/?#]+):([^@]+)@/, '//$1:***@');
 }
 
 export function getDB(): Db {

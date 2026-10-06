@@ -3,7 +3,7 @@
  * MongoDB-backed API: auth, wallets, trades, parallel-market prices, SSE stream, market desk.
  */
 import express, { type Request, type Response } from 'express';
-import { connectDB, users, wallets, trades, weeklyUsage } from './db.ts';
+import { connectDB, dbStatus, usingMemoryStore, users, wallets, trades, weeklyUsage } from './db.ts';
 import { hashPassword, verifyPassword, signToken, requireAuth, type AuthedRequest } from './auth.ts';
 import { startMarket, stopMarket, midRate, quotes, quoteFor, addClient, snapshotPrices, pairCandles, usdPrice } from './market.ts';
 import {
@@ -28,6 +28,26 @@ app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
   if (req.method === 'OPTIONS') { res.sendStatus(204); return; }
   next();
+});
+
+/**
+ * Settle the database connection before any handler touches a collection.
+ *
+ * On a serverless platform a request can arrive while the initial connect is still in
+ * flight. Without this the accessors fall through to the in-memory store and the request
+ * reads or writes data that the next invocation will not see.
+ */
+app.use('/api', async (_req: Request, res: Response, next): Promise<void> => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({
+      error: 'database_unavailable',
+      message: 'The exchange cannot reach its database right now. Nothing was changed.',
+    });
+    void err;
+  }
 });
 
 /* ================================================================== */
@@ -442,7 +462,18 @@ app.get('/api/prices/stream', (req: Request, res: Response): void => {
 
 /** GET /api/health */
 app.get('/api/health', (_req: Request, res: Response): void => {
-  res.json({ ok: true, currencies: CURRENCIES.length, countries: COUNTRIES.length, ratesAsOf: RATES_AS_OF });
+  const db = dbStatus();
+  res.json({
+    ok: true,
+    db,
+    // Loud enough to notice in a deploy log or a smoke test.
+    warning: usingMemoryStore()
+      ? 'Running on a non-durable in-memory store. Accounts are lost when the process stops.'
+      : undefined,
+    currencies: CURRENCIES.length,
+    countries: COUNTRIES.length,
+    ratesAsOf: RATES_AS_OF,
+  });
 });
 
 /* ================================================================== */
@@ -481,8 +512,10 @@ async function main() {
     }
   }
 
-  try { await connectDB(); }
-  catch (err) { console.error('[zizz] DB init notice:', err); }
+  // Settle the database first and let a production failure propagate: the catch on
+  // main() exits the process. Swallowing it here is what let the API come up on a
+  // throwaway store and lose every account on the next restart.
+  await connectDB();
   startMarket();
   resumeSieveJobs();
 }
@@ -490,7 +523,9 @@ async function main() {
 if (process.env.VERCEL) connectDB().catch(console.error);
 
 main().catch(err => {
-  console.error('[zizz] Fatal startup error:', err);
+  console.error('[zizz] Fatal startup error:', err instanceof Error ? err.message : err);
+  // On a serverless platform there is no process to keep alive; the per-request
+  // gate answers 503 instead, which is the honest response when the data is gone.
   if (!process.env.VERCEL) process.exit(1);
 });
 
