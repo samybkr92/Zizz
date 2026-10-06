@@ -85,16 +85,44 @@
 
 .startingBalance {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid var(--border);
+  flex-direction: column;
+  gap: 4px;
+  background: #111111;
+  border: 1px solid #222222;
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   font-size: 13px;
-  color: var(--text-muted);
+  color: #888888;
 }
-.startingBalance strong { color: var(--green); }
+.startingBalance strong {
+  color: #ffffff;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+.balanceRate {
+  font-size: 11px;
+  color: #555555;
+  font-family: var(--font-mono);
+}
+
+.select {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 14px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: inherit;
+  cursor: pointer;
+}
+.select:focus { border-color: #555; }
+.select option {
+  background: #111;
+  color: #fff;
+}
 
 .loading { opacity: 0.7; cursor: not-allowed; }
 
@@ -106,3 +134,26 @@
 }
 .switchLink a { color: var(--text); text-decoration: none; font-weight: 600; }
 .switchLink a:hover { text-decoration: underline; }
+
+/* Country filter above the select, so a 202-entry list stays navigable. */
+.countryFilter {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 9px 12px;
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.countryFilter:focus { border-color: #444; }
+.countryFilter::placeholder { color: var(--text-dim); }
+
+.fieldNote {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--text-dim);
+}

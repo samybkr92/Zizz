@@ -1,0 +1,62 @@
+.wrap { position: relative; flex: 1; min-width: 0; }
+
+.trigger {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 11px 14px;
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: inherit; font-size: 14px; cursor: pointer; text-align: left;
+  transition: border-color 0.15s;
+}
+.trigger:hover { border-color: #3a3a3a; }
+.trigger:focus-visible { outline: 2px solid #555; outline-offset: 1px; }
+
+.code { font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.02em; }
+.triggerName {
+  flex: 1; min-width: 0; color: var(--text-muted); font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.caret {
+  width: 0; height: 0; flex-shrink: 0;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid var(--text-muted);
+}
+
+.popover {
+  position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; right: 0;
+  background: #0d0d0d; border: 1px solid #2a2a2a;
+  border-radius: var(--radius-sm); overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+}
+
+.search {
+  width: 100%; padding: 10px 12px;
+  background: #141414; border: none; border-bottom: 1px solid #242424;
+  color: var(--text); font-family: inherit; font-size: 13px; outline: none;
+}
+.search::placeholder { color: var(--text-dim); }
+
+.list { list-style: none; margin: 0; padding: 4px; max-height: 280px; overflow-y: auto; }
+
+.option {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 7px 9px;
+  background: transparent; border: none; border-radius: var(--radius-xs);
+  color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer; text-align: left;
+}
+.optionCursor { background: #1d1d1d; }
+.optionActive { background: #262626; }
+
+.optCode { font-family: var(--font-mono); font-weight: 700; width: 42px; flex-shrink: 0; }
+.optName {
+  flex: 1; min-width: 0; color: var(--text-muted); font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.optHeld, .optParallel {
+  flex-shrink: 0; font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 2px 5px; border-radius: 3px;
+}
+.optHeld { background: #ffffff; color: #000000; font-weight: 700; }
+.optParallel { border: 1px solid #3a3a3a; color: var(--text-muted); }
+
+.empty { padding: 14px 12px; color: var(--text-dim); font-size: 13px; }

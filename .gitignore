@@ -12,7 +12,11 @@ server/dist/
 .env.*.local
 
 # ── server data (secrets, DB files) ───────────────────
-data/
+# Anchored with a leading slash: a bare `data/` also matched web/src/data/,
+# which silently kept the generated currency and country tables out of the
+# repo and broke the production build.
+/data/
+/server/data/
 server/data/*.secret
 server/data/*.apikey
 server/data/*.json
@@ -37,3 +41,8 @@ npm-debug.log*
 .freebuff/
 .vercel
 .env*
+
+# ── agent tooling state (machine-local, not project source) ──
+.claude-flow/
+.claude/proven-config.json
+.claude/.proven-config-version

@@ -1,85 +1,99 @@
 /**
- * Meridian — shared platform configuration.
+ * Zizz — shared platform configuration.
+ *
  * All monetary values are plain numbers; every wallet is denominated in its own currency.
+ * Prices are derived from the parallel/street rates in `currencies.ts`, never from official
+ * bank pegs, so there is one source of truth for every cross in the product.
  */
+import {
+  CURRENCY_CODES, CURRENCY_TABLE, CHART_PAIRS, MAJOR_CURRENCIES,
+  DZD_PER_USD_PARALLEL, RATES_AS_OF,
+  currencyInfo, dzdRate, isCurrencyCode, parallelPremiumPct, roundToCurrency, usdPerUnit,
+  type CurrencyInfo,
+} from './currencies.ts';
 
 export const PORT = Number(process.env.PORT ?? 4000);
 
-/** Sieve scrape API — optional integration, inert unless SIEVE_API_KEY is set. */
-export const SIEVE_BASE_URL = (process.env.SIEVE_BASE_URL ?? "https://scrape.usesieve.com").replace(/\/+$/, "");
-/** Run polling cadence: starts at MIN, backs off to MAX (runs take minutes). */
+export const SIEVE_BASE_URL = (process.env.SIEVE_BASE_URL ?? 'https://scrape.usesieve.com').replace(/\/+$/, '');
 export const SIEVE_POLL_MIN_MS = 5_000;
 export const SIEVE_POLL_MAX_MS = 30_000;
 
-export const CURRENCIES = ["DZD", "EUR", "USD", "GBP", "CHF"] as const;
-export type Currency = (typeof CURRENCIES)[number];
+export type Currency = string;
 
-export interface CurrencyMeta {
-  code: Currency;
-  name: string;
-  /** Long name used in copy, e.g. "US Dollar". */
-  long: string;
-  symbol: string;
-  country: string; // emoji flag
-  decimals: number;
-  /** Decimals used when displaying *rates* against this currency as quote. */
+/** Every currency the platform can hold or quote. */
+export const CURRENCIES: readonly Currency[] = CURRENCY_CODES;
+
+export type CurrencyMeta = CurrencyInfo & {
+  /** Street DZD per 1 unit. */
+  dzd: number;
+  /** Street premium over the official bank rate, percent; null when there is no gap. */
+  premiumPct: number | null;
+  /** Digits used when displaying a rate quoted in this currency. */
   rateDecimals: number;
-}
-
-export const CURRENCY_META: Record<Currency, CurrencyMeta> = {
-  DZD: { code: "DZD", name: "Algerian Dinar", long: "Algerian Dinar", symbol: "DA", country: "🇩🇿", decimals: 2, rateDecimals: 4 },
-  EUR: { code: "EUR", name: "Euro", long: "Euro", symbol: "€", country: "🇪🇺", decimals: 2, rateDecimals: 5 },
-  USD: { code: "USD", name: "US Dollar", long: "US Dollar", symbol: "$", country: "🇺🇸", decimals: 2, rateDecimals: 5 },
-  GBP: { code: "GBP", name: "Pound Sterling", long: "Pound Sterling", symbol: "£", country: "🇬🇧", decimals: 2, rateDecimals: 5 },
-  CHF: { code: "CHF", name: "Swiss Franc", long: "Swiss Franc", symbol: "Fr", country: "🇨🇭", decimals: 2, rateDecimals: 5 },
 };
 
-/** Chartable pairs, expressed as base/quote. */
-export const CHART_PAIRS = [
-  { base: "EUR", quote: "USD" },
-  { base: "GBP", quote: "USD" },
-  { base: "USD", quote: "CHF" },
-  { base: "USD", quote: "DZD" },
-  { base: "EUR", quote: "DZD" },
-  { base: "GBP", quote: "DZD" },
-  { base: "CHF", quote: "DZD" },
-] as const satisfies ReadonlyArray<{ base: Currency; quote: Currency }>;
+export const CURRENCY_META: Record<Currency, CurrencyMeta> = Object.fromEntries(
+  CURRENCY_CODES.map(code => {
+    const info = CURRENCY_TABLE[code];
+    return [code, {
+      ...info,
+      dzd: dzdRate(code),
+      premiumPct: parallelPremiumPct(code),
+      // Cheap units need more digits in a rate than expensive ones.
+      rateDecimals: info.unitsPerUsd >= 1000 ? 6 : info.unitsPerUsd >= 10 ? 4 : 4,
+    }];
+  }),
+);
 
-export type ChartPair = (typeof CHART_PAIRS)[number];
-export type Timeframe = "1m" | "1h" | "1d";
-
-export const TIMEFRAMES: Timeframe[] = ["1m", "1h", "1d"];
+export type Timeframe = '1m' | '1h' | '1d';
+export const TIMEFRAMES: Timeframe[] = ['1m', '1h', '1d'];
 export const TF_MS: Record<Timeframe, number> = {
-  "1m": 60_000,
-  "1h": 3_600_000,
-  "1d": 86_400_000,
+  '1m': 60_000,
+  '1h': 3_600_000,
+  '1d': 86_400_000,
 };
 
-/** Demo economics ------------------------------------------------------- */
+/* ── Demo economics ──────────────────────────────────────────────── */
 
-/** Weekly exchange allowance, expressed in USD notional (buys + sells). */
-export const WEEKLY_LIMIT_USD = 1_000;
-/** Starting balance on the virtual DZD card at signup. */
+export const WEEKLY_LIMIT_USD = 10_000;
 export const STARTING_DZD = 100_000;
-/** Execution spread applied on top of the mid rate (0.15%). */
-export const SPREAD = 0.0015;
+/** Parallel desks quote a tight two-way price; 0.10% each side. */
+export const SPREAD = 0.001;
 
-/** Market engine -------------------------------------------------------- */
+/* ── Market engine ───────────────────────────────────────────────── */
 
 export const TICK_MS = 2_000;
 
-/** Starting (anchor) mid prices: USD per 1 unit of the currency. */
-export const ANCHOR_PRICES: Record<Currency, number> = {
-  USD: 1,
-  EUR: 1.1625, // EUR/USD
-  GBP: 1.341, // GBP/USD
-  CHF: 1.124, // CHF in USD
-  DZD: 1 / 134.85, // ~134.85 DZD per USD
-};
+/** Mid price in USD per 1 unit of each currency, from the parallel table. */
+export const ANCHOR_PRICES: Record<Currency, number> = Object.fromEntries(
+  CURRENCY_CODES.map(code => [code, usdPerUnit(code)]),
+);
 
-/** Per-currency volatility multiplier (DZD is a managed float, so calmer). */
-export const VOL_MULT: Record<Currency, number> = { USD: 0, EUR: 1, GBP: 1.1, CHF: 0.8, DZD: 0.5 };
+/** Currencies held at a hard administrative peg to the dollar. */
+const PEGGED_TO_USD_LIST = [
+  'AED', 'SAR', 'QAR', 'BHD', 'OMR', 'JOD', 'KWD', 'HKD', 'PAB', 'BSD', 'BMD',
+  'BBD', 'BZD', 'XCD', 'AWG', 'ANG', 'KYD', 'ERN', 'DJF',
+];
+export const PEGGED_TO_USD = new Set(PEGGED_TO_USD_LIST);
+
+/**
+ * Per-currency tick volatility multiplier.
+ * Hard pegs barely move; free floats move normally; currencies whose street rate has
+ * broken away from an official peg move the most, because that is what parallel markets do.
+ */
+export const VOL_MULT: Record<Currency, number> = Object.fromEntries(
+  CURRENCY_CODES.map(code => {
+    const info = CURRENCY_TABLE[code];
+    if (code === 'USD') return [code, 0.05];
+    if (info.parallel) return [code, 1.4];
+    if (PEGGED_TO_USD.has(code)) return [code, 0.08];
+    return [code, 0.7];
+  }),
+);
+
+export { CHART_PAIRS, MAJOR_CURRENCIES, DZD_PER_USD_PARALLEL, RATES_AS_OF, currencyInfo, dzdRate, isCurrencyCode, parallelPremiumPct, roundToCurrency, usdPerUnit };
+export type ChartPair = { base: Currency; quote: Currency };
 
 export function isCurrency(v: unknown): v is Currency {
-  return typeof v === "string" && (CURRENCIES as readonly string[]).includes(v);
+  return isCurrencyCode(v);
 }

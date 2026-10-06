@@ -256,6 +256,8 @@ export interface UserDoc {
   id?: number;
   email: string;
   name: string;
+  country?: string;
+  main_currency?: string;
   pass_hash: string;
   pass_salt: string;
   created_at: number;

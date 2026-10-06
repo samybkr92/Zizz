@@ -28,7 +28,7 @@ export default function Login() {
   return (
     <div className={styles.page}>
       <div className={styles.formWrap}>
-        <Link to="/" className={styles.backLink}>← Back</Link>
+        <Link to="/" className={styles.backLink}>Back</Link>
 
         <div className={styles.formCard}>
           <div className={styles.formHeader}>

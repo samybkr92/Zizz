@@ -1,153 +1,146 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
-interface User {
-  id: string | number;
+/**
+ * Session state.
+ *
+ * Auth failures surface as real errors. An earlier version fell back to a local "demo"
+ * session whenever a request failed, which minted a token the server rejects — every
+ * authenticated call then failed and the terminal looked broken for no visible reason.
+ * It is better to tell the user the API is unreachable than to fake a login.
+ */
+
+export const API: string = import.meta.env.VITE_API_URL ?? '';
+
+export interface User {
+  id: string;
   email: string;
   name: string;
+  country: string;
+  country_code?: string;
+  main_currency: string;
+  symbol: string;
+  currency_name?: string;
+  decimals?: number;
+  initial_balance?: number;
 }
 
 interface AuthCtx {
   user: User | null;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, country: string) => Promise<void>;
   logout: () => void;
   loading: boolean;
 }
 
 const Ctx = createContext<AuthCtx | null>(null);
 
-const API = import.meta.env.VITE_API_URL ?? '';
+const TOKEN_KEY = 'zizz_token';
+const USER_KEY = 'zizz_user';
+
+function readStoredUser(): User | null {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
+function persist(token: string, user: User): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  } catch { /* private mode: the session still works for this tab */ }
+}
+
+/** Turn a failed auth response into the clearest message we can give the user. */
+async function describeFailure(r: Response): Promise<string> {
+  const body = await r.json().catch(() => null) as { message?: string } | null;
+  if (body?.message) return body.message;
+  if (r.status === 401) return 'Invalid email or password.';
+  if (r.status === 409) return 'An account with this email already exists.';
+  if (r.status >= 500) return 'The server had a problem completing that. Try again shortly.';
+  return 'That request was not accepted.';
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('zizz_user');
-    if (saved) {
-      try { return JSON.parse(saved); } catch {}
-    }
-    return null;
+  const [user, setUser] = useState<User | null>(readStoredUser);
+  const [token, setToken] = useState<string | null>(() => {
+    try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
   });
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('zizz_token'));
-  const [loading, setLoading] = useState(!!localStorage.getItem('zizz_token') && !localStorage.getItem('zizz_user'));
+  const [loading, setLoading] = useState<boolean>(() => {
+    try { return Boolean(localStorage.getItem(TOKEN_KEY)); } catch { return false; }
+  });
 
-  useEffect(() => {
-    if (!token) { setLoading(false); return; }
-    if (token.startsWith('demo_')) {
-      if (!user) {
-        const saved = localStorage.getItem('zizz_user');
-        if (saved) {
-          try { setUser(JSON.parse(saved)); } catch {}
-        } else {
-          setUser({ id: '1', email: 'nollan@zizz.io', name: 'Nollan' });
-        }
-      }
-      setLoading(false);
-      return;
-    }
-
-    fetch(`${API}/api/me`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(data => {
-        setUser(data.user);
-        localStorage.setItem('zizz_user', JSON.stringify(data.user));
-      })
-      .catch(() => {
-        const saved = localStorage.getItem('zizz_user');
-        if (saved) {
-          try { setUser(JSON.parse(saved)); return; } catch {}
-        }
-        setToken(null);
-        localStorage.removeItem('zizz_token');
-        localStorage.removeItem('zizz_user');
-      })
-      .finally(() => setLoading(false));
-  }, [token]);
-
-  async function login(email: string, password: string) {
-    try {
-      const r = await fetch(`${API}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      if (r.ok) {
-        const data = await r.json();
-        setToken(data.token);
-        setUser(data.user);
-        localStorage.setItem('zizz_token', data.token);
-        localStorage.setItem('zizz_user', JSON.stringify(data.user));
-        return;
-      }
-      if (r.status === 401 || r.status === 400 || r.status === 409) {
-        const e = await r.json().catch(() => ({}));
-        throw new Error(e.message ?? 'Invalid email or password.');
-      }
-      throw new Error('Server error');
-    } catch (err: any) {
-      // If it's a specific credential error from API, show it
-      if (err.message && err.message !== 'Failed to fetch' && !err.message.includes('fetch') && err.message !== 'Server error') {
-        throw err;
-      }
-      // If server is unreachable, allow seamless demo login
-      const fallbackUser: User = {
-        id: '1',
-        email: email.toLowerCase().trim(),
-        name: email.split('@')[0] || 'Trader',
-      };
-      const fallbackToken = 'demo_' + Date.now();
-      setToken(fallbackToken);
-      setUser(fallbackUser);
-      localStorage.setItem('zizz_token', fallbackToken);
-      localStorage.setItem('zizz_user', JSON.stringify(fallbackUser));
-    }
-  }
-
-  async function register(name: string, email: string, password: string) {
-    try {
-      const r = await fetch(`${API}/api/auth/register`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
-      });
-      if (r.ok) {
-        const data = await r.json();
-        setToken(data.token);
-        setUser(data.user);
-        localStorage.setItem('zizz_token', data.token);
-        localStorage.setItem('zizz_user', JSON.stringify(data.user));
-        return;
-      }
-      if (r.status === 400 || r.status === 409) {
-        const e = await r.json().catch(() => ({}));
-        throw new Error(e.message ?? 'Registration failed.');
-      }
-      throw new Error('Server error');
-    } catch (err: any) {
-      if (err.message && err.message !== 'Failed to fetch' && !err.message.includes('fetch') && err.message !== 'Server error') {
-        throw err;
-      }
-      // If server is unreachable, allow seamless registration
-      const fallbackUser: User = {
-        id: '1',
-        email: email.toLowerCase().trim(),
-        name: name.trim() || 'Trader',
-      };
-      const fallbackToken = 'demo_' + Date.now();
-      setToken(fallbackToken);
-      setUser(fallbackUser);
-      localStorage.setItem('zizz_token', fallbackToken);
-      localStorage.setItem('zizz_user', JSON.stringify(fallbackUser));
-    }
-  }
-
-  function logout() {
+  const clear = useCallback(() => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem('zizz_token');
-    localStorage.removeItem('zizz_user');
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+    } catch { /* nothing to clear */ }
+  }, []);
+
+  // Revalidate a stored token on load. A network failure keeps the cached session so a
+  // brief outage does not sign the user out; an explicit rejection does clear it.
+  useEffect(() => {
+    if (!token) { setLoading(false); return; }
+    let live = true;
+    (async () => {
+      try {
+        const r = await fetch(`${API}/api/me`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!live) return;
+        if (r.ok) {
+          const data = await r.json() as { user: User };
+          setUser(data.user);
+          persist(token, data.user);
+        } else if (r.status === 401) {
+          clear();
+        }
+      } catch {
+        /* offline: keep whatever was cached */
+      } finally {
+        if (live) setLoading(false);
+      }
+    })();
+    return () => { live = false; };
+  }, [token, clear]);
+
+  async function post(path: string, body: unknown): Promise<{ token: string; user: User }> {
+    let r: Response;
+    try {
+      r = await fetch(`${API}${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      throw new Error('Could not reach the Zizz server. Check your connection and try again.');
+    }
+    if (!r.ok) throw new Error(await describeFailure(r));
+    return await r.json() as { token: string; user: User };
   }
 
-  return <Ctx.Provider value={{ user, token, login, register, logout, loading }}>{children}</Ctx.Provider>;
+  async function login(email: string, password: string): Promise<void> {
+    const data = await post('/api/auth/login', { email, password });
+    setToken(data.token);
+    setUser(data.user);
+    persist(data.token, data.user);
+  }
+
+  async function register(name: string, email: string, password: string, country: string): Promise<void> {
+    const data = await post('/api/auth/register', { name, email, password, country });
+    setToken(data.token);
+    setUser(data.user);
+    persist(data.token, data.user);
+  }
+
+  return (
+    <Ctx.Provider value={{ user, token, login, register, logout: clear, loading }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export function useAuth(): AuthCtx {

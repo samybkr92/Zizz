@@ -1,14 +1,20 @@
 /**
  * Zizz — Express server entry point.
- * MongoDB-backed API: auth, wallets, trades, market prices, SSE stream.
+ * MongoDB-backed API: auth, wallets, trades, parallel-market prices, SSE stream, market desk.
  */
 import express, { type Request, type Response } from 'express';
-import { connectDB, users, wallets, trades, weeklyUsage, candles } from './db.ts';
+import { connectDB, users, wallets, trades, weeklyUsage } from './db.ts';
 import { hashPassword, verifyPassword, signToken, requireAuth, type AuthedRequest } from './auth.ts';
-import { startMarket, stopMarket, midRate, quotes, addClient, snapshotPrices, pairCandles } from './market.ts';
-import { isCurrency, CURRENCIES, CURRENCY_META, CHART_PAIRS, TIMEFRAMES, WEEKLY_LIMIT_USD, STARTING_DZD, SPREAD } from './config.ts';
+import { startMarket, stopMarket, midRate, quotes, quoteFor, addClient, snapshotPrices, pairCandles, usdPrice } from './market.ts';
+import {
+  isCurrency, CURRENCIES, CURRENCY_META, CHART_PAIRS, MAJOR_CURRENCIES, TIMEFRAMES,
+  WEEKLY_LIMIT_USD, SPREAD, DZD_PER_USD_PARALLEL, RATES_AS_OF,
+  roundToCurrency, parallelPremiumPct, type Currency,
+} from './config.ts';
 import { ObjectId } from 'mongodb';
 import { resumeSieveJobs, stopSieveJobs } from './sieve.ts';
+import { COUNTRIES, findCountry, isValidCountry, getStartingBalanceInCurrency } from './countries.ts';
+import { ask, type AssistantContext } from './assistant.ts';
 
 const PORT = Number(process.env.PORT ?? 4000);
 
@@ -16,79 +22,202 @@ const app = express();
 app.use(express.json());
 
 /* ── CORS ── */
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  if (_req.method === 'OPTIONS') { res.sendStatus(204); return; }
+  if (req.method === 'OPTIONS') { res.sendStatus(204); return; }
   next();
+});
+
+/* ================================================================== */
+/* Reference data                                                      */
+/* ================================================================== */
+
+/** GET /api/countries */
+app.get('/api/countries', (_req: Request, res: Response): void => {
+  res.json({ countries: COUNTRIES });
+});
+
+/** GET /api/currencies — the full table plus the pairs we chart. */
+app.get('/api/currencies', (_req: Request, res: Response): void => {
+  res.json({
+    currencies: Object.values(CURRENCY_META),
+    majors: MAJOR_CURRENCIES,
+    pairs: CHART_PAIRS,
+    spread: SPREAD,
+    dzdPerUsd: DZD_PER_USD_PARALLEL,
+    ratesAsOf: RATES_AS_OF,
+  });
+});
+
+/**
+ * GET /api/rates — the parallel rate card: street DZD per unit, live mid, and the
+ * premium over the official bank rate wherever the two diverge.
+ */
+app.get('/api/rates', (_req: Request, res: Response): void => {
+  const rates = CURRENCIES.map(code => {
+    const meta = CURRENCY_META[code];
+    return {
+      code,
+      name: meta.name,
+      symbol: meta.symbol,
+      decimals: meta.decimals,
+      dzd: midRate(code, 'DZD'),
+      usd: usdPrice(code),
+      parallel: meta.parallel,
+      officialUnitsPerUsd: meta.officialUnitsPerUsd ?? null,
+      premiumPct: parallelPremiumPct(code),
+    };
+  });
+  res.json({ rates, ratesAsOf: RATES_AS_OF, dzdPerUsd: DZD_PER_USD_PARALLEL });
 });
 
 /* ================================================================== */
 /* Auth                                                                */
 /* ================================================================== */
 
+/** Wallets every account opens with: the home currency plus the hard-currency sub-wallets. */
+function walletSetFor(mainCurrency: Currency): Currency[] {
+  return [...new Set<Currency>([mainCurrency, ...MAJOR_CURRENCIES])];
+}
+
+function publicUser(doc: { _id?: ObjectId; email: string; name: string; country?: string; main_currency?: string }) {
+  const country = findCountry(doc.country ?? 'Algeria') ?? COUNTRIES[0];
+  const currency = doc.main_currency ?? country.currency;
+  const meta = CURRENCY_META[currency];
+  return {
+    id: doc._id!.toString(),
+    email: doc.email,
+    name: doc.name,
+    country: doc.country ?? country.name,
+    country_code: country.code,
+    main_currency: currency,
+    symbol: meta?.symbol ?? currency,
+    currency_name: meta?.name ?? currency,
+    decimals: meta?.decimals ?? 2,
+  };
+}
+
 /** POST /api/auth/register */
 app.post('/api/auth/register', async (req: Request, res: Response): Promise<void> => {
-  const { name, email, password } = req.body ?? {};
-  if (!name || !email || !password) { res.status(400).json({ error: 'missing_fields', message: 'name, email, and password are required.' }); return; }
-  if (typeof password !== 'string' || password.length < 8) {
-    res.status(400).json({ error: 'password_too_short', message: 'Password must be at least 8 characters.' }); return;
+  const { name, email, password, country: reqCountry } = req.body ?? {};
+  if (!name || !email || !password) {
+    res.status(400).json({ error: 'missing_fields', message: 'Name, email and password are all required.' });
+    return;
   }
-  const existing = await users().findOne({ email: email.toLowerCase().trim() });
-  if (existing) { res.status(409).json({ error: 'email_taken', message: 'An account with this email already exists.' }); return; }
+  if (typeof password !== 'string' || password.length < 8) {
+    res.status(400).json({ error: 'password_too_short', message: 'Password must be at least 8 characters.' });
+    return;
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email).trim())) {
+    res.status(400).json({ error: 'invalid_email', message: 'That email address is not valid.' });
+    return;
+  }
+
+  const chosenCountry = reqCountry ? String(reqCountry).trim() : 'Algeria';
+  if (!isValidCountry(chosenCountry)) {
+    res.status(400).json({ error: 'invalid_country', message: 'That country is not available on Zizz.' });
+    return;
+  }
+
+  const countryInfo = findCountry(chosenCountry)!;
+  const mainCurrency = countryInfo.currency;
+  const initialBalance = getStartingBalanceInCurrency(mainCurrency);
+  const normalisedEmail = String(email).toLowerCase().trim();
+
+  const existing = await users().findOne({ email: normalisedEmail });
+  if (existing) {
+    res.status(409).json({ error: 'email_taken', message: 'An account with this email already exists.' });
+    return;
+  }
 
   const { hash, salt } = hashPassword(password);
-  const now = Date.now();
   const result = await users().insertOne({
-    email: email.toLowerCase().trim(),
-    name: name.trim(),
+    email: normalisedEmail,
+    name: String(name).trim(),
+    country: countryInfo.name,
+    main_currency: mainCurrency,
     pass_hash: hash,
     pass_salt: salt,
-    created_at: now,
+    created_at: Date.now(),
   });
   const userId = result.insertedId.toString();
 
-  // Seed wallets
-  const walletDocs = CURRENCIES.map(cur => ({
-    user_id: userId,
-    currency: cur,
-    balance: cur === 'DZD' ? STARTING_DZD : 0,
-  }));
-  await wallets().insertMany(walletDocs);
+  // The home wallet carries the starting credit; the hard-currency wallets open empty.
+  await wallets().insertMany(
+    walletSetFor(mainCurrency).map(currency => ({
+      user_id: userId,
+      currency,
+      balance: currency === mainCurrency ? initialBalance : 0,
+    })),
+  );
 
-  const token = signToken(userId);
-  res.status(201).json({ token, user: { id: userId, email: email.toLowerCase().trim(), name: name.trim() } });
+  res.status(201).json({
+    token: signToken(userId),
+    user: { ...publicUser({ _id: result.insertedId, email: normalisedEmail, name: String(name).trim(), country: countryInfo.name, main_currency: mainCurrency }), initial_balance: initialBalance },
+  });
 });
 
 /** POST /api/auth/login */
 app.post('/api/auth/login', async (req: Request, res: Response): Promise<void> => {
   const { email, password } = req.body ?? {};
-  if (!email || !password) { res.status(400).json({ error: 'missing_fields', message: 'email and password are required.' }); return; }
-
-  const user = await users().findOne({ email: email.toLowerCase().trim() });
-  if (!user || !verifyPassword(password, user.pass_salt, user.pass_hash)) {
-    res.status(401).json({ error: 'invalid_credentials', message: 'Invalid email or password.' }); return;
+  if (!email || !password) {
+    res.status(400).json({ error: 'missing_fields', message: 'Email and password are required.' });
+    return;
   }
-  const token = signToken(user._id!.toString());
-  res.json({ token, user: { id: user._id!.toString(), email: user.email, name: user.name } });
+
+  const user = await users().findOne({ email: String(email).toLowerCase().trim() });
+  if (!user || !verifyPassword(password, user.pass_salt, user.pass_hash)) {
+    res.status(401).json({ error: 'invalid_credentials', message: 'Invalid email or password.' });
+    return;
+  }
+  res.json({ token: signToken(user._id!.toString()), user: publicUser(user) });
 });
 
 /** GET /api/me */
 app.get('/api/me', requireAuth as express.RequestHandler, async (req: Request, res: Response): Promise<void> => {
-  const u = (req as AuthedRequest).user;
-  res.json({ user: { id: u._id!.toString(), email: u.email, name: u.name } });
+  res.json({ user: publicUser((req as AuthedRequest).user) });
 });
 
 /* ================================================================== */
 /* Wallets                                                             */
 /* ================================================================== */
 
-/** GET /api/wallets */
+/** GET /api/wallets — balances enriched with live valuation. */
 app.get('/api/wallets', requireAuth as express.RequestHandler, async (req: Request, res: Response): Promise<void> => {
   const u = (req as AuthedRequest).user;
-  const ws = await wallets().find({ user_id: u._id!.toString() }).toArray();
-  res.json({ wallets: ws.map(w => ({ currency: w.currency, balance: w.balance })) });
+  const main = (u.main_currency ?? 'DZD') as Currency;
+  const rows = await wallets().find({ user_id: u._id!.toString() }).toArray();
+
+  let totalUsd = 0;
+  const enriched = rows
+    .filter(w => isCurrency(w.currency))
+    .map(w => {
+      const usd = w.balance * usdPrice(w.currency);
+      totalUsd += usd;
+      const meta = CURRENCY_META[w.currency];
+      return {
+        currency: w.currency,
+        balance: w.balance,
+        name: meta.name,
+        symbol: meta.symbol,
+        decimals: meta.decimals,
+        usd_value: usd,
+        main_value: w.balance * midRate(w.currency, main),
+        dzd_value: w.balance * midRate(w.currency, 'DZD'),
+        is_main: w.currency === main,
+      };
+    })
+    .sort((a, b) => (b.is_main ? 1 : 0) - (a.is_main ? 1 : 0) || b.usd_value - a.usd_value);
+
+  res.json({
+    wallets: enriched,
+    main_currency: main,
+    total_usd: totalUsd,
+    total_main: totalUsd / (usdPrice(main) || 1),
+    total_dzd: totalUsd * DZD_PER_USD_PARALLEL,
+  });
 });
 
 /* ================================================================== */
@@ -97,22 +226,48 @@ app.get('/api/wallets', requireAuth as express.RequestHandler, async (req: Reque
 
 /** GET /api/trades */
 app.get('/api/trades', requireAuth as express.RequestHandler, async (req: Request, res: Response): Promise<void> => {
-  const u = (req as AuthedRequest).user;
-  const limit = Math.min(Number(req.query.limit ?? 20), 100);
-  const ts = await trades().find({ user_id: u._id!.toString() }).sort({ created_at: -1 }).limit(limit).toArray();
-  const weekKey = getWeekKey();
-  const usage = await weeklyUsage().findOne({ user_id: u._id!.toString(), week_key: weekKey });
+  const userId = (req as AuthedRequest).user._id!.toString();
+  const limit = Math.min(Math.max(Number(req.query.limit ?? 25), 1), 100);
+  const rows = await trades().find({ user_id: userId }).sort({ created_at: -1 }).limit(limit).toArray();
+  const usage = await weeklyUsage().findOne({ user_id: userId, week_key: getWeekKey() });
+
   res.json({
-    trades: ts.map(t => ({
+    trades: rows.map(t => ({
       id: t._id!.toString(),
       from_currency: t.from_currency,
       to_currency: t.to_currency,
       from_amount: t.from_amount,
       to_amount: t.to_amount,
       rate: t.rate,
+      usd_volume: t.usd_volume,
       created_at: t.created_at,
     })),
     weeklyUsed: usage?.usd_used ?? 0,
+    weeklyLimit: WEEKLY_LIMIT_USD,
+  });
+});
+
+/** GET /api/quote?from=EUR&to=DZD&amount=100 — priced preview before committing. */
+app.get('/api/quote', (req: Request, res: Response): void => {
+  const { from, to, amount } = req.query;
+  if (!isCurrency(from as string) || !isCurrency(to as string)) {
+    res.status(400).json({ error: 'invalid_currency', message: 'Both from and to must be supported currency codes.' });
+    return;
+  }
+  const f = String(from).toUpperCase(), t = String(to).toUpperCase();
+  if (f === t) { res.status(400).json({ error: 'same_currency', message: 'Pick two different currencies.' }); return; }
+
+  const mid = midRate(f, t);
+  const rate = mid * (1 - SPREAD);
+  const amt = Number(amount);
+  const q = quoteFor(f, t);
+  res.json({
+    from: f, to: t, mid, rate, spread: SPREAD,
+    amount: Number.isFinite(amt) && amt > 0 ? amt : null,
+    receive: Number.isFinite(amt) && amt > 0 ? roundToCurrency(amt * rate, t) : null,
+    change24h: q?.change24h ?? 0,
+    dayHigh: q?.dayHigh ?? mid,
+    dayLow: q?.dayLow ?? mid,
   });
 });
 
@@ -122,10 +277,12 @@ app.post('/api/trades', requireAuth as express.RequestHandler, async (req: Reque
   const { fromCurrency, toCurrency, fromAmount: rawAmount } = req.body ?? {};
 
   if (!isCurrency(fromCurrency) || !isCurrency(toCurrency)) {
-    res.status(400).json({ error: 'invalid_currency', message: 'Invalid currency code.' }); return;
+    res.status(400).json({ error: 'invalid_currency', message: 'Both currencies must be supported codes.' }); return;
   }
-  if (fromCurrency === toCurrency) {
-    res.status(400).json({ error: 'same_currency', message: 'From and To currencies must differ.' }); return;
+  const from = String(fromCurrency).toUpperCase() as Currency;
+  const to = String(toCurrency).toUpperCase() as Currency;
+  if (from === to) {
+    res.status(400).json({ error: 'same_currency', message: 'From and To must differ.' }); return;
   }
   const fromAmount = Number(rawAmount);
   if (!Number.isFinite(fromAmount) || fromAmount <= 0) {
@@ -133,59 +290,59 @@ app.post('/api/trades', requireAuth as express.RequestHandler, async (req: Reque
   }
 
   const userId = u._id!.toString();
-  const fromWallet = await wallets().findOne({ user_id: userId, currency: fromCurrency });
+  const fromWallet = await wallets().findOne({ user_id: userId, currency: from });
   if (!fromWallet || fromWallet.balance < fromAmount) {
-    res.status(400).json({ error: 'insufficient_funds', message: 'Insufficient balance.' }); return;
+    res.status(400).json({
+      error: 'insufficient_funds',
+      message: `Your ${from} wallet holds ${roundToCurrency(fromWallet?.balance ?? 0, from)}.`,
+    });
+    return;
   }
 
-  const midRateVal = midRate(fromCurrency, toCurrency);
-  const rate       = midRateVal * (fromCurrency === 'DZD' ? 1 + SPREAD : 1 - SPREAD);
-  const toAmount   = fromAmount * rate;
+  const mid = midRate(from, to);
+  if (!mid) { res.status(503).json({ error: 'no_price', message: 'No live price for that pair right now.' }); return; }
+  const rate = mid * (1 - SPREAD);
+  const toAmount = roundToCurrency(fromAmount * rate, to);
 
-  // USD notional for limit tracking
-  const usdVol = fromCurrency === 'USD'
-    ? fromAmount
-    : fromCurrency === 'DZD'
-      ? fromAmount / midRate('DZD', 'USD')
-      : fromAmount * midRate(fromCurrency, 'USD');
+  // Notional in USD, used only for the weekly allowance.
+  const usdVol = fromAmount * usdPrice(from);
 
   const weekKey = getWeekKey();
   const usage = await weeklyUsage().findOne({ user_id: userId, week_key: weekKey });
   const usedSoFar = usage?.usd_used ?? 0;
   if (usedSoFar + usdVol > WEEKLY_LIMIT_USD) {
-    res.status(400).json({ error: 'weekly_limit', message: `Weekly exchange limit of $${WEEKLY_LIMIT_USD} reached.` }); return;
+    res.status(400).json({
+      error: 'weekly_limit',
+      message: `This trade is ${roundToCurrency(usdVol, 'USD')} USD of notional and you have ${roundToCurrency(WEEKLY_LIMIT_USD - usedSoFar, 'USD')} USD left this week.`,
+    });
+    return;
   }
 
-  const now = Date.now();
-
-  // Atomic balance update — debit source
-  const debitResult = await wallets().findOneAndUpdate(
-    { user_id: userId, currency: fromCurrency, balance: { $gte: fromAmount } },
+  // Debit the source only if it still covers the amount, so concurrent trades cannot overdraw.
+  const debited = await wallets().findOneAndUpdate(
+    { user_id: userId, currency: from, balance: { $gte: fromAmount } },
     { $inc: { balance: -fromAmount } },
   );
-  if (!debitResult) {
-    res.status(400).json({ error: 'insufficient_funds', message: 'Insufficient balance (race condition).' }); return;
+  if (!debited) {
+    res.status(409).json({ error: 'insufficient_funds', message: 'Balance changed while the trade was being placed. Try again.' });
+    return;
   }
 
-  // Credit destination
+  // Credit the destination, opening the wallet if the user does not hold that currency yet.
   await wallets().findOneAndUpdate(
-    { user_id: userId, currency: toCurrency },
+    { user_id: userId, currency: to },
     { $inc: { balance: toAmount } },
+    { upsert: true },
   );
 
-  // Record trade
-  const tradeResult = await trades().insertOne({
+  const now = Date.now();
+  const booked = await trades().insertOne({
     user_id: userId,
-    from_currency: fromCurrency,
-    from_amount: fromAmount,
-    to_currency: toCurrency,
-    to_amount: toAmount,
-    rate,
-    usd_volume: usdVol,
-    created_at: now,
+    from_currency: from, from_amount: fromAmount,
+    to_currency: to, to_amount: toAmount,
+    rate, usd_volume: usdVol, created_at: now,
   });
 
-  // Update weekly usage
   await weeklyUsage().findOneAndUpdate(
     { user_id: userId, week_key: weekKey },
     { $inc: { usd_used: usdVol } },
@@ -193,31 +350,81 @@ app.post('/api/trades', requireAuth as express.RequestHandler, async (req: Reque
   );
 
   res.status(201).json({
-    trade: { id: tradeResult.insertedId.toString(), fromCurrency, toCurrency, fromAmount, toAmount, rate, created_at: now },
+    trade: {
+      id: booked.insertedId.toString(),
+      fromCurrency: from, toCurrency: to,
+      fromAmount, toAmount, rate, mid,
+      usdVolume: usdVol, created_at: now,
+    },
+    weeklyUsed: usedSoFar + usdVol,
+    weeklyLimit: WEEKLY_LIMIT_USD,
   });
+});
+
+/* ================================================================== */
+/* Market desk assistant                                               */
+/* ================================================================== */
+
+/** POST /api/assistant { message } */
+app.post('/api/assistant', requireAuth as express.RequestHandler, async (req: Request, res: Response): Promise<void> => {
+  const u = (req as AuthedRequest).user;
+  const message = typeof req.body?.message === 'string' ? req.body.message : '';
+  const userId = u._id!.toString();
+
+  const [walletRows, usage, tradeCount] = await Promise.all([
+    wallets().find({ user_id: userId }).toArray(),
+    weeklyUsage().findOne({ user_id: userId, week_key: getWeekKey() }),
+    trades().countDocuments({ user_id: userId }),
+  ]);
+
+  const ctx: AssistantContext = {
+    name: u.name?.split(' ')[0] ?? 'there',
+    country: u.country ?? 'Algeria',
+    mainCurrency: (u.main_currency ?? 'DZD') as Currency,
+    balances: Object.fromEntries(walletRows.map(w => [w.currency, w.balance])),
+    weeklyUsedUsd: usage?.usd_used ?? 0,
+    tradeCount,
+  };
+
+  res.json(ask(message, ctx));
 });
 
 /* ================================================================== */
 /* Market data                                                         */
 /* ================================================================== */
 
-/** GET /api/quotes */
-app.get('/api/quotes', (_req: Request, res: Response): void => {
+/** GET /api/quotes — the charted pairs, or an explicit pair via ?base=&quote= */
+app.get('/api/quotes', (req: Request, res: Response): void => {
+  const { base, quote } = req.query;
+  if (base && quote) {
+    if (!isCurrency(base as string) || !isCurrency(quote as string)) {
+      res.status(400).json({ error: 'invalid_pair' }); return;
+    }
+    const q = quoteFor(String(base).toUpperCase(), String(quote).toUpperCase());
+    res.json({ quotes: q ? [q] : [] });
+    return;
+  }
   res.json({ quotes: quotes() });
 });
 
-/** GET /api/candles?base=EUR&quote=USD&tf=1h&limit=100 */
+/** GET /api/candles?base=EUR&quote=DZD&tf=1h&limit=100 */
 app.get('/api/candles', (req: Request, res: Response): void => {
   const { base, quote, tf, limit } = req.query;
   if (!isCurrency(base as string) || !isCurrency(quote as string)) {
-    res.status(400).json({ error: 'invalid_pair' }); return;
+    res.status(400).json({ error: 'invalid_pair', message: 'base and quote must be supported currency codes.' }); return;
   }
-  if (!TIMEFRAMES.includes(tf as any)) {
-    res.status(400).json({ error: 'invalid_tf', message: 'tf must be 1m, 1h, or 1d' }); return;
+  if (!TIMEFRAMES.includes(tf as never)) {
+    res.status(400).json({ error: 'invalid_tf', message: `tf must be one of ${TIMEFRAMES.join(', ')}.` }); return;
   }
-  const n = Math.min(Number(limit ?? 100), 500);
-  const c = pairCandles(base as any, quote as any, tf as any, n);
-  res.json({ candles: c });
+  const n = Math.min(Math.max(Number(limit ?? 120), 2), 500);
+  res.json({
+    candles: pairCandles(String(base).toUpperCase(), String(quote).toUpperCase(), tf as never, n),
+  });
+});
+
+/** GET /api/prices — snapshot of every USD leg. */
+app.get('/api/prices', (_req: Request, res: Response): void => {
+  res.json({ prices: snapshotPrices() });
 });
 
 /** GET /api/prices/stream — Server-Sent Events */
@@ -233,25 +440,25 @@ app.get('/api/prices/stream', (req: Request, res: Response): void => {
   req.on('close', remove);
 });
 
-/** GET /api/currencies */
-app.get('/api/currencies', (_req: Request, res: Response): void => {
-  res.json({ currencies: Object.values(CURRENCY_META), pairs: CHART_PAIRS });
-});
-
-/** GET /api/prices — snapshot */
-app.get('/api/prices', (_req: Request, res: Response): void => {
-  res.json({ prices: snapshotPrices() });
+/** GET /api/health */
+app.get('/api/health', (_req: Request, res: Response): void => {
+  res.json({ ok: true, currencies: CURRENCIES.length, countries: COUNTRIES.length, ratesAsOf: RATES_AS_OF });
 });
 
 /* ================================================================== */
 /* Helpers                                                             */
 /* ================================================================== */
 
-function getWeekKey(): string {
-  const d = new Date();
-  const jan1 = new Date(d.getFullYear(), 0, 1);
-  const week = Math.ceil(((d.getTime() - jan1.getTime()) / 86400000 + jan1.getDay() + 1) / 7);
-  return `${d.getFullYear()}-W${week}`;
+/** ISO-8601 week key, so the allowance resets on Monday everywhere. */
+function getWeekKey(d = new Date()): string {
+  const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const dayNum = (target.getUTCDay() + 6) % 7; // Monday = 0
+  target.setUTCDate(target.getUTCDate() - dayNum + 3); // nearest Thursday
+  const firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
+  const firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
+  const week = 1 + Math.round((target.getTime() - firstThursday.getTime()) / (7 * 86_400_000));
+  return `${target.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 
 /* ================================================================== */
@@ -259,15 +466,13 @@ function getWeekKey(): string {
 /* ================================================================== */
 
 async function main() {
-  // Listen immediately for incoming requests
   if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
     const server = app.listen(PORT, () => {
       console.log(`[zizz] Server listening on http://localhost:${PORT}`);
     });
-
     for (const sig of ['SIGINT', 'SIGTERM']) {
-      process.on(sig, async () => {
-        console.log(`[zizz] Shutting down…`);
+      process.on(sig, () => {
+        console.log('[zizz] Shutting down.');
         server.close();
         stopMarket();
         stopSieveJobs();
@@ -276,19 +481,13 @@ async function main() {
     }
   }
 
-  try {
-    await connectDB();
-  } catch (err) {
-    console.error('[zizz] DB init notice:', err);
-  }
+  try { await connectDB(); }
+  catch (err) { console.error('[zizz] DB init notice:', err); }
   startMarket();
   resumeSieveJobs();
 }
 
-// Ensure the db connects for serverless too
-if (process.env.VERCEL) {
-  connectDB().catch(console.error);
-}
+if (process.env.VERCEL) connectDB().catch(console.error);
 
 main().catch(err => {
   console.error('[zizz] Fatal startup error:', err);

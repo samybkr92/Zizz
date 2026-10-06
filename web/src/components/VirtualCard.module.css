@@ -1,0 +1,44 @@
+.card {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  min-height: 208px; padding: 20px;
+  border-radius: 16px; border: 1px solid #2c2c2c;
+  background:
+    radial-gradient(130% 110% at 0% 0%, #2a2a2a 0%, #141414 45%, #070707 100%);
+  color: #ffffff;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* Fine diagonal grain so the card reads as brushed metal rather than flat fill. */
+.grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background: repeating-linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.035) 0px,
+    rgba(255, 255, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 5px
+  );
+}
+
+.top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; color: #bdbdbd; }
+.brand { font-size: 15px; font-weight: 800; letter-spacing: 0.26em; color: #ffffff; }
+.tier { margin-top: 3px; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: #777777; }
+
+.balanceBlock { position: relative; }
+.balanceLabel { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: #777777; }
+.balance {
+  display: flex; align-items: baseline; gap: 7px; margin-top: 5px;
+  font-family: var(--font-mono); font-size: clamp(24px, 5vw, 32px); font-weight: 700;
+  letter-spacing: -0.01em; line-height: 1.1; word-break: break-all;
+}
+.symbol { font-size: 0.6em; color: #9a9a9a; }
+.sub { margin-top: 5px; font-family: var(--font-mono); font-size: 11px; color: #6f6f6f; }
+
+.bottom { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.meta { text-align: right; min-width: 0; }
+.holder {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.country { margin-top: 3px; font-size: 10px; color: #777777; }

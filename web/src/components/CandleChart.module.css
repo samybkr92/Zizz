@@ -1,0 +1,22 @@
+.wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+.readout {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+}
+.readoutPair { color: var(--text); font-weight: 700; letter-spacing: 0.04em; }
+.readoutItem { display: inline-flex; gap: 4px; color: var(--text); }
+.readoutKey { color: var(--text-dim); }
+.readoutTime { margin-left: auto; color: var(--text-dim); }
+
+.axisLabel { fill: #5a5a5a; font-size: 9px; font-family: var(--font-mono); }
+.lastLabel { fill: #000000; font-size: 9px; font-weight: 700; font-family: var(--font-mono); }
+
+.candleHover { opacity: 0.75; }
+
+.empty {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 200px; color: var(--text-dim); font-size: 13px;
+}

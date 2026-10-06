@@ -1,28 +1,38 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import EarthGlobe from '../components/EarthGlobe';
 import styles from './LandingPage.module.css';
 
-const PAIRS = [
-  { pair: 'EUR/USD', price: 1.1625, change: +0.23 },
-  { pair: 'GBP/USD', price: 1.3410, change: -0.11 },
-  { pair: 'USD/DZD', price: 134.85, change: +0.45 },
-  { pair: 'EUR/DZD', price: 156.70, change: +0.68 },
-  { pair: 'GBP/DZD', price: 180.50, change: -0.09 },
-  { pair: 'USD/CHF', price: 0.8892, change: +0.14 },
+/**
+ * Parallel / Black market rates (Square Port-Saïd street benchmark).
+ * Real liquidity, NOT artificially pegged official bank rates.
+ */
+const BLACK_MARKET_PAIRS = [
+  { pair: 'EUR/DZD', price: 245.50, change: +0.65, label: 'Square Parallel' },
+  { pair: 'USD/DZD', price: 228.00, change: +0.44, label: 'Square Parallel' },
+  { pair: 'GBP/DZD', price: 290.00, change: +0.28, label: 'Square Parallel' },
+  { pair: 'CHF/DZD', price: 262.50, change: +0.38, label: 'Franc Suisse' },
+  { pair: 'CAD/DZD', price: 168.20, change: +0.12, label: 'Parallel' },
+  { pair: 'AED/DZD', price: 62.10,  change: +0.16, label: 'Dubai Street' },
+  { pair: 'SAR/DZD', price: 60.80,  change: +0.10, label: 'Riyal Street' },
+  { pair: 'KWD/DZD', price: 742.00, change: +0.05, label: 'Kuwaiti Dinar' },
+  { pair: 'EUR/USD', price: 1.0768, change: +0.22, label: 'Global Spot' },
+  { pair: 'GBP/USD', price: 1.2719, change: -0.11, label: 'Global Spot' },
+  { pair: 'USD/CHF', price: 0.8686, change: +0.14, label: 'Global Spot' },
 ];
 
 const FEATURES = [
-  { n: '01', title: 'Live Rates', desc: 'OHLC candlestick charts across 1m, 1h and 1d timeframes. Rates refresh every 2 seconds.' },
-  { n: '02', title: 'Instant Execution', desc: 'Trades process in milliseconds. No slippage. No delays. Every order fills at the quoted price.' },
-  { n: '03', title: 'Multi-Currency', desc: 'Five currencies. Seven pairs. DZD, EUR, USD, GBP and CHF — all in one unified platform.' },
-  { n: '04', title: 'Secure by Default', desc: 'JWT authentication, scrypt password hashing, and encrypted storage protect every account.' },
-  { n: '05', title: 'Virtual Wallets', desc: 'Separate balance per currency. Full transaction history. Real-time portfolio view.' },
-  { n: '06', title: 'Smart Limits', desc: 'Weekly exchange allowances and risk controls built directly into the execution engine.' },
+  { n: '01', title: 'Black Market Parity', desc: 'Real parallel market valuations (Square Port-Saïd benchmark). Trade at actual market clearing prices rather than fixed bank pegs.' },
+  { n: '02', title: 'Country-Denominated Credit Card', desc: 'Your primary account is backed by a sleek virtual titanium credit card in your home currency, preloaded with 100,000 DZD parity value.' },
+  { n: '03', title: 'Sub-Wallets in Hard Currencies', desc: 'Instant dedicated sub-wallets in Euro, US Dollar, British Pound, Swiss Franc, Canadian Dollar, UAE Dirham, and Saudi Riyal.' },
+  { n: '04', title: 'Instant Execution', desc: 'Zero slippage. Every order executes in milliseconds against true street depth with automated balance rebalancing.' },
+  { n: '05', title: 'Intelligent AI Market Desk', desc: 'Deep parallel market intelligence, live conversion math, inflation tracking, and currency arbitrage strategies.' },
+  { n: '06', title: 'Universal Sovereign Access', desc: 'Designed for global diaspora and traders across all sovereign nations (excluding Israel) with automated currency conversion.' },
 ];
 
-/* ── Ticker ── */
+/* ── Continuous ticker ── */
 function Ticker() {
-  const items = [...PAIRS, ...PAIRS, ...PAIRS];
+  const items = [...BLACK_MARKET_PAIRS, ...BLACK_MARKET_PAIRS, ...BLACK_MARKET_PAIRS];
   return (
     <div className={styles.ticker}>
       <div className={styles.tickerTrack}>
@@ -33,6 +43,7 @@ function Ticker() {
             <span className={p.change >= 0 ? styles.tickerUp : styles.tickerDown}>
               {p.change >= 0 ? '+' : ''}{p.change.toFixed(2)}%
             </span>
+            <span className={styles.tickerTag}>{p.label}</span>
           </span>
         ))}
       </div>
@@ -42,29 +53,29 @@ function Ticker() {
 
 /* ── Animated sparkline ── */
 function Sparkline() {
-  const pts = [40, 47, 44, 52, 48, 57, 53, 63, 59, 68, 65, 72, 70, 78, 75, 82];
-  const W = 300, H = 80;
+  const pts = [238, 240, 239, 242, 241, 243, 242, 244, 243, 245, 244, 245.5];
+  const W = 280, H = 64;
   const xs = pts.map((_, i) => (i / (pts.length - 1)) * W);
   const min = Math.min(...pts), max = Math.max(...pts);
-  const ys = pts.map(v => H - ((v - min) / (max - min)) * H);
+  const ys = pts.map(v => H - ((v - min) / (max - min)) * (H - 12) - 6);
   const d = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join(' ');
   const area = `${d} L${W} ${H} L0 ${H} Z`;
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className={styles.sparkline}>
       <defs>
         <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0.15" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0.0" />
         </linearGradient>
       </defs>
       <path d={area} fill="url(#sg)" />
       <path d={d} fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={xs[xs.length-1]} cy={ys[ys.length-1]} r="3.5" fill="#fff" />
+      <circle cx={xs[xs.length - 1]} cy={ys[ys.length - 1]} r="3" fill="#fff" />
     </svg>
   );
 }
 
-/* ── Live rate counter animation ── */
+/* ── Counter ── */
 function Counter({ to, suffix = '' }: { to: number; suffix?: string }) {
   const [val, setVal] = useState(0);
   const ref = useRef<number>(0);
@@ -88,7 +99,6 @@ export default function LandingPage() {
 
   return (
     <div className={styles.page}>
-
       {/* ── Nav ── */}
       <nav className={styles.nav}>
         <div className={styles.navInner}>
@@ -99,8 +109,8 @@ export default function LandingPage() {
 
           <div className={styles.navLinks}>
             <a href="#features">Features</a>
-            <a href="#how">Process</a>
-            <a href="#rates">Markets</a>
+            <a href="#how">How It Works</a>
+            <a href="#rates">Parallel Markets</a>
           </div>
 
           <div className={styles.navActions}>
@@ -117,8 +127,8 @@ export default function LandingPage() {
         {menuOpen && (
           <div className={styles.mobileNav}>
             <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
-            <a href="#how" onClick={() => setMenuOpen(false)}>Process</a>
-            <a href="#rates" onClick={() => setMenuOpen(false)}>Markets</a>
+            <a href="#how" onClick={() => setMenuOpen(false)}>How It Works</a>
+            <a href="#rates" onClick={() => setMenuOpen(false)}>Parallel Markets</a>
             <Link to="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
             <Link to="/register" className={styles.navCta} onClick={() => setMenuOpen(false)}>Get started</Link>
           </div>
@@ -128,84 +138,75 @@ export default function LandingPage() {
       {/* ── Ticker ── */}
       <Ticker />
 
-      {/* ── Hero ── */}
+      {/* ── Hero with Big Planet Earth ── */}
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-
-          {/* Left */}
+          {/* Left Column: Headline and CTAs */}
           <div className={styles.heroLeft}>
-            <p className={styles.heroPre}>CURRENCY EXCHANGE PLATFORM</p>
+            <p className={styles.heroPre}>PARALLEL CURRENCY EXCHANGE</p>
             <h1 className={styles.heroH1}>
-              Trade at the<br />
-              <em>speed of now.</em>
+              Black Market Rates.<br />
+              <em>Real Street Depth.</em>
             </h1>
             <p className={styles.heroDesc}>
-              Real-time FX rates. Instant execution. Five currencies,
-              seven pairs — all in one clean interface.
+              No artificial bank pegs. Trade EUR, USD, GBP, CHF, CAD, AED, and SAR at live Square Port-Saïd parallel valuations. Includes a virtual card preloaded in your local currency.
             </p>
             <div className={styles.heroBtns}>
-              <Link to="/register" className={styles.btnPrimary}>Start trading free</Link>
-              <Link to="/login" className={styles.btnGhost}>Sign in →</Link>
+              <Link to="/register" className={styles.btnPrimary}>Open Account</Link>
+              <Link to="/login" className={styles.btnGhost}>Enter Terminal →</Link>
             </div>
             <div className={styles.heroMetrics}>
               <div className={styles.heroMetric}>
-                <span className={styles.heroMetricVal}><Counter to={5} />+</span>
-                <span className={styles.heroMetricLabel}>Currencies</span>
+                <span className={styles.heroMetricVal}><Counter to={245} />.5</span>
+                <span className={styles.heroMetricLabel}>EUR/DZD Parallel</span>
               </div>
               <div className={styles.heroMetricDivider} />
               <div className={styles.heroMetric}>
-                <span className={styles.heroMetricVal}><Counter to={7} />+</span>
-                <span className={styles.heroMetricLabel}>Pairs</span>
+                <span className={styles.heroMetricVal}><Counter to={228} />.0</span>
+                <span className={styles.heroMetricLabel}>USD/DZD Parallel</span>
               </div>
               <div className={styles.heroMetricDivider} />
               <div className={styles.heroMetric}>
-                <span className={styles.heroMetricVal}><Counter to={2} />s</span>
-                <span className={styles.heroMetricLabel}>Refresh</span>
+                <span className={styles.heroMetricVal}><Counter to={100} />k</span>
+                <span className={styles.heroMetricLabel}>DA Parity Credit</span>
               </div>
             </div>
           </div>
 
-          {/* Right — floating card */}
+          {/* Right Column: Big Animated Planet Earth + Overlay Rate Card */}
           <div className={styles.heroRight}>
-            <div className={styles.floatCard}>
+            <div className={styles.globeContainer}>
+              <EarthGlobe />
+            </div>
+
+            {/* Overlaid Black Market Live Card */}
+            <div className={styles.floatingCard}>
               <div className={styles.fcTop}>
                 <div>
-                  <p className={styles.fcLabel}>EUR / DZD</p>
-                  <p className={styles.fcPrice}>156.70</p>
+                  <div className={styles.fcTag}>PARALLEL STREET RATE</div>
+                  <div className={styles.fcPair}>EUR / DZD</div>
                 </div>
-                <span className={styles.fcBadge}>LIVE</span>
+                <div className={styles.fcBadge}>SQUARE LIVE</div>
               </div>
+              <div className={styles.fcPrice}>245.50 DA</div>
               <Sparkline />
-              <div className={styles.fcStats}>
+              <div className={styles.fcGrid}>
                 <div>
-                  <p className={styles.fcStatLabel}>24H HIGH</p>
-                  <p className={styles.fcStatVal}>157.42</p>
+                  <div className={styles.fcMeta}>SQUARE BUY</div>
+                  <div className={styles.fcVal}>244.00</div>
                 </div>
                 <div>
-                  <p className={styles.fcStatLabel}>24H LOW</p>
-                  <p className={styles.fcStatVal}>155.88</p>
+                  <div className={styles.fcMeta}>SQUARE SELL</div>
+                  <div className={styles.fcVal}>247.00</div>
                 </div>
                 <div>
-                  <p className={styles.fcStatLabel}>CHANGE</p>
-                  <p className={styles.fcStatVal + ' ' + styles.fcUp}>+0.68%</p>
+                  <div className={styles.fcMeta}>BANK SPREAD</div>
+                  <div className={styles.fcVal} style={{ color: '#fff' }}>+57.2%</div>
                 </div>
               </div>
-              <Link to="/register" className={styles.fcBtn}>Trade now</Link>
-            </div>
-
-            {/* Decorative mini cards */}
-            <div className={styles.miniCard1}>
-              <span className={styles.mcLabel}>USD/DZD</span>
-              <span className={styles.mcVal}>134.85</span>
-              <span className={styles.mcUp}>+0.45%</span>
-            </div>
-            <div className={styles.miniCard2}>
-              <span className={styles.mcLabel}>GBP/USD</span>
-              <span className={styles.mcVal}>1.3410</span>
-              <span className={styles.mcDown}>−0.11%</span>
+              <Link to="/register" className={styles.fcButton}>Trade at 245.50 DA</Link>
             </div>
           </div>
-
         </div>
       </section>
 
@@ -213,8 +214,8 @@ export default function LandingPage() {
       <section className={styles.features} id="features">
         <div className={styles.container}>
           <div className={styles.sectionHeader}>
-            <p className={styles.sectionPre}>FEATURES</p>
-            <h2 className={styles.sectionH2}>Built for serious traders.</h2>
+            <p className={styles.sectionPre}>INFRASTRUCTURE</p>
+            <h2 className={styles.sectionH2}>Built for real-world currency dynamics.</h2>
           </div>
           <div className={styles.featGrid}>
             {FEATURES.map(f => (
@@ -232,14 +233,26 @@ export default function LandingPage() {
       <section className={styles.process} id="how">
         <div className={styles.container}>
           <div className={styles.sectionHeader}>
-            <p className={styles.sectionPre}>HOW IT WORKS</p>
-            <h2 className={styles.sectionH2}>Three steps. Zero friction.</h2>
+            <p className={styles.sectionPre}>WORKFLOW</p>
+            <h2 className={styles.sectionH2}>Simple onboarding in three steps.</h2>
           </div>
           <div className={styles.processGrid}>
             {[
-              { n: '01', t: 'Create Account', d: 'Sign up in under 30 seconds. No KYC. No waiting.' },
-              { n: '02', t: 'Fund Wallet',     d: 'You start with 100,000 DA in virtual balance, ready to use.' },
-              { n: '03', t: 'Trade',           d: 'Pick a pair, enter an amount, and execute at live market rates.' },
+              {
+                n: '01',
+                t: 'Select Your Country',
+                d: 'Choose your home country (supported globally, excluding Israel). Your primary wallet is immediately denominated in your domestic currency.',
+              },
+              {
+                n: '02',
+                t: 'Receive Starting Credit',
+                d: 'Your account is credited with the exact black market equivalent of 100,000 DZD in your national currency, attached to a virtual credit card.',
+              },
+              {
+                n: '03',
+                t: 'Trade Between Hard Currencies',
+                d: 'Swap instantly into Euro, US Dollar, British Pound, Swiss Franc, or Arab Gulf currencies at true street prices with zero bank intervention.',
+              },
             ].map((s, i, arr) => (
               <div key={s.n} className={styles.processStep}>
                 <div className={styles.processLeft}>
@@ -256,27 +269,29 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Markets ── */}
+      {/* ── Markets Table (Black Market) ── */}
       <section className={styles.markets} id="rates">
         <div className={styles.container}>
           <div className={styles.sectionHeader}>
-            <p className={styles.sectionPre}>MARKETS</p>
-            <h2 className={styles.sectionH2}>Live market rates.</h2>
+            <p className={styles.sectionPre}>LIVE ORDER DEPTH</p>
+            <h2 className={styles.sectionH2}>Square Port-Saïd Parallel Market Rates.</h2>
           </div>
           <div className={styles.marketsTable}>
             <div className={styles.tableHead}>
-              <span>PAIR</span>
-              <span>PRICE</span>
-              <span>24H</span>
+              <span>CURRENCY PAIR</span>
+              <span>PARALLEL PRICE</span>
+              <span>24H SHIFT</span>
+              <span>BENCHMARK</span>
               <span />
             </div>
-            {PAIRS.map(p => (
+            {BLACK_MARKET_PAIRS.map(p => (
               <div key={p.pair} className={styles.tableRow}>
                 <span className={styles.tablePair}>{p.pair}</span>
                 <span className={styles.tablePrice}>{p.price.toFixed(p.price > 10 ? 2 : 4)}</span>
                 <span className={p.change >= 0 ? styles.tableUp : styles.tableDown}>
                   {p.change >= 0 ? '+' : ''}{p.change.toFixed(2)}%
                 </span>
+                <span className={styles.tableBench}>{p.label}</span>
                 <Link to="/register" className={styles.tableBtn}>Trade</Link>
               </div>
             ))}
@@ -288,12 +303,12 @@ export default function LandingPage() {
       <section className={styles.cta}>
         <div className={styles.container}>
           <div className={styles.ctaBox}>
-            <p className={styles.sectionPre}>START NOW</p>
-            <h2 className={styles.ctaH2}>Ready to trade?</h2>
+            <p className={styles.sectionPre}>SOVEREIGN PARALLEL TRADING</p>
+            <h2 className={styles.ctaH2}>Ready to access real market liquidity?</h2>
             <p className={styles.ctaDesc}>
-              Create your account in seconds and start with a virtual balance of 100,000 DA.
+              Create your account in seconds. Select your country and start with 100,000 DA purchasing power equivalent on your virtual card.
             </p>
-            <Link to="/register" className={styles.btnPrimary}>Create free account</Link>
+            <Link to="/register" className={styles.btnPrimary}>Create Free Account</Link>
           </div>
         </div>
       </section>
@@ -307,12 +322,11 @@ export default function LandingPage() {
               <span>ZIZZ</span>
             </div>
             <p className={styles.footerNote}>
-              © {new Date().getFullYear()} Zizz — Demo platform. Virtual funds only.
+              © {new Date().getFullYear()} Zizz — Parallel exchange platform. All street rates calibrated to Square Port-Saïd benchmarks.
             </p>
           </div>
         </div>
       </footer>
-
     </div>
   );
 }
