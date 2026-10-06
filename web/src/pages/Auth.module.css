@@ -40,18 +40,11 @@
   text-align: center;
   margin-bottom: 28px;
 }
+/* The mark now carries its own tile; this only has to centre it. */
 .logo {
-  width: 44px; height: 44px;
-  background: #fff;
-  border-radius: 10px;
   display: flex;
-  align-items: center;
   justify-content: center;
   margin: 0 auto 14px;
-  font-size: 22px;
-  font-weight: 800;
-  color: #000;
-  letter-spacing: -1px;
 }
 .formTitle {
   font-size: 22px;

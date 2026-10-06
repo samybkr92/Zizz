@@ -1,6 +1,7 @@
 import { CURRENCY_TABLE } from '../data/currencies';
 import { amount as fmtAmount, num } from '../utils/format';
 import { IconChip, IconContactless } from './Icons';
+import { LogoMark } from './Logo';
 import styles from './VirtualCard.module.css';
 
 /**
@@ -24,7 +25,10 @@ export default function VirtualCard({
 
       <div className={styles.top}>
         <div>
-          <div className={styles.brand}>ZIZZ</div>
+          <div className={styles.brand}>
+            <LogoMark size={15} />
+            <span>ZIZZ</span>
+          </div>
           <div className={styles.tier}>Primary account</div>
         </div>
         <IconContactless size={18} />

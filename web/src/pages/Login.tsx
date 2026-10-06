@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { LogoTile } from '../components/Logo';
 import styles from './Auth.module.css';
 
 export default function Login() {
@@ -32,7 +33,7 @@ export default function Login() {
 
         <div className={styles.formCard}>
           <div className={styles.formHeader}>
-            <div className={styles.logo}>Z</div>
+            <LogoTile size={46} title="Zizz" />
             <h1 className={styles.formTitle}>Sign in</h1>
             <p className={styles.formSub}>Welcome back to Zizz</p>
           </div>

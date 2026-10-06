@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { COUNTRIES, findCountry, getStartingBalanceInCurrency } from '../data/countries';
 import { CURRENCY_TABLE } from '../data/currencies';
 import { amount as fmtAmount, num, rate as fmtRate } from '../utils/format';
+import { LogoTile } from '../components/Logo';
 import styles from './Auth.module.css';
 
 /**
@@ -63,7 +64,7 @@ export default function Register() {
 
         <div className={styles.formCard}>
           <div className={styles.formHeader}>
-            <div className={styles.logo}>Z</div>
+            <LogoTile size={46} title="Zizz" />
             <h1 className={styles.formTitle}>Create account</h1>
             <p className={styles.formSub}>Parallel-market currency exchange</p>
           </div>
@@ -126,9 +127,12 @@ export default function Register() {
                 <strong>{fmtAmount(startingBalance, info.currency)} {info.currency}</strong>
               </span>
               <span className={styles.balanceRate}>
-                {num(100000, 0)} DZD of street purchasing power, converted at the parallel rate
-                of {fmtRate(info.dzdRate)} DA per {info.currency}
-                {meta?.parallel ? ' — this currency has an active parallel market' : ''}
+                {info.currency === 'DZD'
+                  ? `${num(100000, 0)} DZD at the Square Port-Saïd street rate of 228 DA per USD`
+                  : `${num(100000, 0)} DZD of street purchasing power, converted at the parallel rate of ${fmtRate(info.dzdRate)} DA per ${info.currency}`}
+                {meta?.parallel && info.currency !== 'DZD'
+                  ? ' — this currency has an active parallel market, so that is the street rate, not the bank rate'
+                  : ''}
               </span>
             </div>
 

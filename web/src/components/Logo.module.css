@@ -1,0 +1,29 @@
+.mark { display: block; flex-shrink: 0; }
+
+.tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #ffffff;
+  color: #000000;
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Wide tracking and a medium weight read as composed rather than shouty; the mark
+   already carries the weight in the lockup. */
+.wordmark {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  /* Tracking adds trailing space after the final letter; pull it back so the
+     lockup is optically centred. */
+  margin-right: -0.34em;
+  white-space: nowrap;
+}

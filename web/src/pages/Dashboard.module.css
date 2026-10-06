@@ -12,11 +12,7 @@
   background: #070707; border-right: 1px solid var(--border);
   position: sticky; top: 0; height: 100vh;
 }
-.sidebarLogo {
-  display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 14px;
-  background: #ffffff; color: #000000; border-radius: 8px;
-  font-weight: 800; font-size: 16px;
-}
+.sidebarLogo { display: grid; place-items: center; margin-bottom: 14px; }
 .sidebarNav { display: flex; flex-direction: column; gap: 6px; }
 .sidebarFoot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
 

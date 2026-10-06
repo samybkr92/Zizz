@@ -102,7 +102,13 @@ export function useMarket(token: string | null): MarketState {
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
 
-  useEffect(() => () => { mounted.current = false; }, []);
+  // Re-arm on every mount: StrictMode mounts, unmounts and remounts, and without the
+  // reassignment the cleanup from the first pass leaves this false forever, so every
+  // fetch below bails out and the terminal never leaves its loading state.
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const refresh = useCallback(async () => {
     const [w, r, t, q] = await Promise.all([

@@ -7,6 +7,7 @@ import CurrencyPicker from '../components/CurrencyPicker';
 import MarketDesk from '../components/MarketDesk';
 import TradePanel from '../components/TradePanel';
 import VirtualCard from '../components/VirtualCard';
+import { LogoTile } from '../components/Logo';
 import WalletGrid from '../components/WalletGrid';
 import RateTable from '../components/RateTable';
 import ActivityView from '../components/ActivityView';
@@ -118,7 +119,7 @@ export default function Dashboard() {
   return (
     <div className={styles.page}>
       <aside className={styles.sidebar}>
-        <div className={styles.sidebarLogo} aria-hidden="true">Z</div>
+        <div className={styles.sidebarLogo}><LogoTile size={32} title="Zizz" /></div>
         <nav className={styles.sidebarNav} aria-label="Sections">
           {NAV.map(({ id, label, Icon }) => (
             <button

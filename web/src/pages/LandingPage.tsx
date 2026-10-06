@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import EarthGlobe from '../components/EarthGlobe';
+import { LogoLockup } from '../components/Logo';
 import styles from './LandingPage.module.css';
 
 /**
@@ -102,10 +103,7 @@ export default function LandingPage() {
       {/* ── Nav ── */}
       <nav className={styles.nav}>
         <div className={styles.navInner}>
-          <Link to="/" className={styles.logo}>
-            <span className={styles.logoZ}>Z</span>
-            <span>ZIZZ</span>
-          </Link>
+          <LogoLockup to="/" />
 
           <div className={styles.navLinks}>
             <a href="#features">Features</a>
@@ -317,10 +315,7 @@ export default function LandingPage() {
       <footer className={styles.footer}>
         <div className={styles.container}>
           <div className={styles.footerInner}>
-            <div className={styles.footerLogo}>
-              <span className={styles.logoZ}>Z</span>
-              <span>ZIZZ</span>
-            </div>
+            <LogoLockup />
             <p className={styles.footerNote}>
               © {new Date().getFullYear()} Zizz — Parallel exchange platform. All street rates calibrated to Square Port-Saïd benchmarks.
             </p>
