@@ -5,14 +5,14 @@ import { COUNTRIES, findCountry, getStartingBalanceInCurrency } from '../data/co
 import { CURRENCY_TABLE } from '../data/currencies';
 import { amount as fmtAmount, num, rate as fmtRate } from '../utils/format';
 import { LogoTile } from '../components/Logo';
+import CountryPicker from '../components/CountryPicker';
 import styles from './Auth.module.css';
 
 /**
  * Account creation.
  *
  * The country determines the currency the account is denominated in and therefore the
- * starting credit, so the converted figure is shown live as the selection changes. The list
- * is filterable because 202 options in a bare select is not usable.
+ * starting credit, so the converted figure is shown live as the selection changes.
  */
 export default function Register() {
   const { register } = useAuth();
@@ -22,18 +22,8 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [country, setCountry] = useState('Algeria');
-  const [countryFilter, setCountryFilter] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
-
-  const visibleCountries = useMemo(() => {
-    const q = countryFilter.trim().toLowerCase();
-    if (!q) return COUNTRIES;
-    return COUNTRIES.filter(c =>
-      c.name.toLowerCase().includes(q) ||
-      c.currency.toLowerCase().includes(q) ||
-      c.currencyName.toLowerCase().includes(q));
-  }, [countryFilter]);
 
   const info = useMemo(() => findCountry(country) ?? COUNTRIES[0], [country]);
   const startingBalance = useMemo(() => getStartingBalanceInCurrency(info.currency), [info]);
@@ -93,32 +83,11 @@ export default function Register() {
 
             <div className={styles.field}>
               <label htmlFor="reg-country">Country of residence</label>
-              <input
-                className={styles.countryFilter}
-                type="text"
-                placeholder="Filter by country or currency"
-                value={countryFilter}
-                onChange={e => setCountryFilter(e.target.value)}
-                aria-label="Filter the country list"
-              />
-              <select
+              <CountryPicker
                 id="reg-country"
-                className={styles.select}
-                value={visibleCountries.some(c => c.name === country) ? country : ''}
-                onChange={e => { if (e.target.value) setCountry(e.target.value); }}
-                size={1}
-                required
-              >
-                {!visibleCountries.some(c => c.name === country) && (
-                  <option value="">{visibleCountries.length} match — pick one</option>
-                )}
-                {visibleCountries.map(c => (
-                  <option key={c.code} value={c.name}>{c.name} — {c.currency}</option>
-                ))}
-              </select>
-              {visibleCountries.length === 0 && (
-                <p className={styles.fieldNote}>No country matches that filter.</p>
-              )}
+                value={country}
+                onChange={selected => setCountry(selected)}
+              />
             </div>
 
             <div className={styles.startingBalance}>
