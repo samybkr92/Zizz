@@ -37,7 +37,10 @@ app.use((req, res, next) => {
  * flight. Without this the accessors fall through to the in-memory store and the request
  * reads or writes data that the next invocation will not see.
  */
-app.use('/api', async (_req: Request, res: Response, next): Promise<void> => {
+app.use('/api', async (req: Request, res: Response, next): Promise<void> => {
+  // /api/health is the endpoint you reach for when the database is down, so it must answer
+  // with the diagnosis rather than be refused by this gate.
+  if (req.path === '/health') { next(); return; }
   try {
     await connectDB();
     next();
@@ -460,11 +463,20 @@ app.get('/api/prices/stream', (req: Request, res: Response): void => {
   req.on('close', remove);
 });
 
-/** GET /api/health */
-app.get('/api/health', (_req: Request, res: Response): void => {
+/**
+ * GET /api/health
+ *
+ * Always answers, even with no database, because this is where you look to find out why.
+ * `db.error` and `db.hint` name the thing to change in Atlas or the environment.
+ */
+app.get('/api/health', async (_req: Request, res: Response): Promise<void> => {
+  // Attempt a connection so a cold instance reports the real state, not "not tried yet".
+  try { await connectDB(); } catch { /* reported via dbStatus() below */ }
+
   const db = dbStatus();
-  res.json({
-    ok: true,
+  const durable = db.durable;
+  res.status(durable ? 200 : 503).json({
+    ok: durable,
     db,
     // Loud enough to notice in a deploy log or a smoke test.
     warning: usingMemoryStore()

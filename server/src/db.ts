@@ -7,7 +7,8 @@
  */
 import { MongoClient, type Db, type Collection, ObjectId } from 'mongodb';
 
-const MONGO_URI = process.env.MONGODB_URI ?? process.env.MONGO_URI ?? 'mongodb://localhost:27017';
+const RAW_URI = process.env.MONGODB_URI ?? process.env.MONGO_URI ?? '';
+const MONGO_URI = RAW_URI.trim() || 'mongodb://localhost:27017';
 const DB_NAME   = process.env.MONGODB_DB  ?? 'zizz';
 
 let _client: MongoClient | null = null;
@@ -198,6 +199,9 @@ let _resolved = false;
 /** Shared across callers so concurrent requests open one connection, not many. */
 let _connecting: Promise<Db | null> | null = null;
 
+/** Serverless instances are short-lived and numerous; pools and timeouts differ there. */
+const SERVERLESS = Boolean(process.env.VERCEL ?? process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 /** Production must never run on the memory store: accounts would vanish on restart. */
 const REQUIRE_MONGO =
   process.env.ZIZZ_REQUIRE_MONGO === '1' ||
@@ -208,10 +212,116 @@ export function usingMemoryStore(): boolean {
   return _resolved && _db === null;
 }
 
-export function dbStatus(): { store: 'mongodb' | 'memory'; database: string | null; durable: boolean } {
-  return _db
-    ? { store: 'mongodb', database: DB_NAME, durable: true }
-    : { store: 'memory', database: null, durable: false };
+/** Why the last connection attempt failed, so /api/health can say it out loud. */
+let _lastError: string | null = null;
+let _lastHint: string | null = null;
+
+export function dbStatus(): {
+  store: 'mongodb' | 'memory';
+  database: string | null;
+  durable: boolean;
+  host?: string;
+  error?: string;
+  hint?: string;
+} {
+  if (_db) return { store: 'mongodb', database: DB_NAME, durable: true, host: uriHost(MONGO_URI) };
+  return {
+    store: 'memory',
+    database: null,
+    durable: false,
+    host: uriHost(MONGO_URI),
+    // Diagnosing a deploy through the logs alone is slow; the health endpoint is reachable.
+    ...(_lastError ? { error: _lastError } : {}),
+    ...(_lastHint ? { hint: _lastHint } : {}),
+  };
+}
+
+/** Host only — never the credentials. */
+function uriHost(uri: string): string {
+  const m = /^mongodb(?:\+srv)?:\/\/(?:[^@]*@)?([^/?]+)/.exec(uri);
+  return m ? m[1] : 'unknown';
+}
+
+/**
+ * Catch the connection strings that cannot work before the driver turns them into a
+ * generic timeout. Every case here is one that reads as "the cluster is unreachable"
+ * but is really a typo in an environment variable.
+ *
+ * Returns an actionable message, or null when the string looks usable.
+ */
+export function describeUriProblem(uri: string = MONGO_URI, raw: string = RAW_URI): string | null {
+  const isLocal = /^mongodb:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(uri);
+
+  if (!raw.trim()) {
+    return REQUIRE_MONGO
+      ? 'MONGODB_URI is not set. Set it to your Atlas connection string ' +
+        '(Atlas → Connect → Drivers). Refusing to fall back to localhost here.'
+      : null;
+  }
+
+  if (!/^mongodb(\+srv)?:\/\//.test(uri)) {
+    return `MONGODB_URI must start with "mongodb+srv://" (Atlas) or "mongodb://" (self-hosted). Got "${uri.slice(0, 24)}…".`;
+  }
+
+  if (REQUIRE_MONGO && isLocal) {
+    return 'MONGODB_URI points at localhost, which does not exist on a serverless host. ' +
+           'Set it to your Atlas connection string.';
+  }
+
+  // Atlas hands you the string with the password as a literal placeholder. Pasting it
+  // unchanged is the single most common cause of an Atlas auth failure.
+  if (/<[^>]*(password|db_password|PASSWORD)[^>]*>/.test(uri)) {
+    return 'MONGODB_URI still contains the placeholder "<db_password>" from the Atlas ' +
+           'Connect dialog. Replace it with the real password for the database user ' +
+           '(percent-encode any of : / ? # [ ] @ it contains).';
+  }
+
+  // An SRV record supplies the hosts and ports; the driver rejects an explicit port.
+  if (uri.startsWith('mongodb+srv://')) {
+    const hostPart = uri.slice('mongodb+srv://'.length).split('@').pop()?.split(/[/?]/)[0] ?? '';
+    if (hostPart.includes(':')) {
+      return 'A "mongodb+srv://" URI must not include a port — the SRV record supplies ' +
+             `them. Remove ":${hostPart.split(':')[1]}" from the host.`;
+    }
+    if (hostPart.split('.').length < 3) {
+      return `"${hostPart}" does not look like an Atlas hostname (expected something ` +
+             'like cluster0.xxxxx.mongodb.net).';
+    }
+  }
+
+  // A raw special character in the password terminates the userinfo early, so the driver
+  // reports a bad host rather than a bad password.
+  const authority = uri.replace(/^mongodb(?:\+srv)?:\/\//, '').split(/[/?#]/)[0];
+  if ((authority.match(/@/g) ?? []).length > 1) {
+    // The last @ separates userinfo from host, so an earlier one is inside the password.
+    return 'The password in MONGODB_URI contains an unencoded "@", so everything after it ' +
+           'is being read as the hostname. Percent-encode it: @ → %40.';
+  }
+
+  const credsMatch = /^mongodb(?:\+srv)?:\/\/([^@]*)@/.exec(uri);
+  if (credsMatch) {
+    const creds = credsMatch[1];
+    const sep = creds.indexOf(':');
+    if (sep === -1) {
+      return 'MONGODB_URI has a username but no password. Expected ' +
+             'mongodb+srv://user:password@host/.';
+    }
+    const password = creds.slice(sep + 1);
+    if (!password) {
+      return 'MONGODB_URI has an empty password. Set the database user\'s real password.';
+    }
+    const offenders = [...new Set(password.match(/[/?#[\]@]/g) ?? [])];
+    if (offenders.length) {
+      const encoded = offenders.map(c => `${c} → ${encodeURIComponent(c)}`).join(', ');
+      return `The password in MONGODB_URI contains ${offenders.join(' ')} unencoded, which ` +
+             `breaks URI parsing. Percent-encode it: ${encoded}.`;
+    }
+  } else if (!isLocal) {
+    return 'MONGODB_URI has no credentials. Atlas requires them: ' +
+           'mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/.';
+  }
+
+  return null;
 }
 
 export async function connectDB(): Promise<Db | null> {
@@ -220,17 +330,36 @@ export async function connectDB(): Promise<Db | null> {
 
   _connecting = (async () => {
     try {
+      const problem = describeUriProblem();
+      if (problem) throw new Error(problem);
+
       _client = new MongoClient(MONGO_URI, {
-        serverSelectionTimeoutMS: 5_000,
-        connectTimeoutMS: 5_000,
+        // Atlas on a cold serverless instance has to resolve SRV, complete a TLS
+        // handshake and discover the replica set. 5s routinely was not enough, and the
+        // timeout looked identical to a blocked IP.
+        serverSelectionTimeoutMS: 15_000,
+        connectTimeoutMS: 15_000,
+        // One short-lived instance does not need a wide pool, and a large one exhausts
+        // the cluster's connection limit once a few instances are warm.
+        maxPoolSize: SERVERLESS ? 5 : 20,
+        minPoolSize: 0,
+        maxIdleTimeMS: 60_000,
+        retryWrites: true,
+        appName: 'zizz',
       });
       await _client.connect();
+      // connect() resolves once a server is selected; a ping proves the credentials and
+      // the IP allow-list too, so a failure surfaces here and not on the first query.
+      await _client.db(DB_NAME).command({ ping: 1 });
       _db = _client.db(DB_NAME);
       await ensureIndexes(_db);
       _resolved = true;
+      _lastError = null;
+      _lastHint = null;
       console.log(`[db] Connected to MongoDB: ${DB_NAME}`);
       return _db;
     } catch (err: any) {
+      try { await _client?.close(); } catch { /* already down */ }
       _client = null;
       _db = null;
       _resolved = true;
@@ -238,14 +367,21 @@ export async function connectDB(): Promise<Db | null> {
       // Falling back silently is how accounts disappear: the API keeps answering,
       // registrations appear to succeed, and everything is lost on the next restart.
       // That is tolerable while developing and never in production.
+      const hint = explainConnectionError(err);
+      _lastError = err?.message ?? String(err);
+      _lastHint = hint;
+
       if (REQUIRE_MONGO) {
         console.error(
           `[db] FATAL: MongoDB is required here but unreachable at ${redactUri(MONGO_URI)}\n` +
           `[db] ${err.message}\n` +
-          `[db] Set MONGODB_URI to a reachable cluster. Refusing to start on a non-durable store.`,
+          `[db] ${hint}\n` +
+          `[db] Refusing to start on a non-durable store.`,
         );
         throw new Error(`mongodb_unavailable: ${err.message}`);
       }
+
+      console.warn(`[db] ${hint}`);
 
       console.warn(
         `[db] ================================================================\n` +
@@ -269,8 +405,63 @@ function redactUri(uri: string): string {
   return uri.replace(/\/\/([^:/?#]+):([^@]+)@/, '//$1:***@');
 }
 
+/**
+ * Say what to change, for the handful of driver errors an Atlas deployment actually hits.
+ * The driver's own wording ("Server selection timed out") is the same whether the IP is
+ * blocked, the password is wrong or the cluster is paused, which is why this exists.
+ */
+export function explainConnectionError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+
+  // Our own pre-flight validation already says what is wrong; say where to change it.
+  if (/MONGODB_URI/.test(msg)) {
+    return 'Correct MONGODB_URI where it is configured — for Vercel that is ' +
+           'Settings → Environment Variables — then redeploy. Check it first with ' +
+           '`npm run check:mongo`.';
+  }
+
+  if (/bad auth|Authentication failed|AtlasError.*auth/i.test(msg)) {
+    return 'Atlas rejected the credentials. Check the database user\'s name and password ' +
+           'under Atlas → Database Access, and that the password in MONGODB_URI is ' +
+           'percent-encoded. Note a database user is not your Atlas login.';
+  }
+  if (/ENOTFOUND|querySrv|EAI_AGAIN|ENODATA/i.test(msg)) {
+    return 'The cluster hostname did not resolve. Check it against Atlas → Connect, and ' +
+           'that this host can make outbound DNS SRV queries on port 27017.';
+  }
+  if (/not authorized/i.test(msg)) {
+    return `The user authenticated but lacks access to "${DB_NAME}". Grant it readWrite ` +
+           'under Atlas → Database Access.';
+  }
+  if (/timed out|ETIMEDOUT|ECONNREFUSED|server selection/i.test(msg)) {
+    return 'Reached no server before the timeout. Usually one of: this host\'s IP is not ' +
+           'in Atlas → Network Access, the cluster is paused, or egress on port 27017 is ' +
+           'blocked. Serverless platforms have no fixed IP, so Network Access needs ' +
+           '0.0.0.0/0 for them.';
+  }
+  return 'Verify MONGODB_URI, the Atlas Network Access list and that the cluster is running.';
+}
+
+/**
+ * Guard every fallback to the memory store.
+ *
+ * The accessors below return an in-memory collection whenever `_db` is null. That is the
+ * right behaviour while developing and a silent data-loss bug anywhere durability is
+ * required: a caller outside the `/api` gate — the market engine, a resumed Sieve job —
+ * would read and write a store that is discarded when the instance stops.
+ */
+function memoryStoreAllowed(): void {
+  if (REQUIRE_MONGO) {
+    throw new Error(
+      'mongodb_unavailable: refusing to serve a request from the non-durable in-memory ' +
+      'store. MongoDB is required here and is not connected.',
+    );
+  }
+}
+
 export function getDB(): Db {
   if (!_db) {
+    memoryStoreAllowed();
     return {
       collection: (name: string) => {
         if (name === 'users') return memUsers;
@@ -375,12 +566,19 @@ export interface SieveScrapeDoc {
 }
 
 /* Typed collection accessors */
-export const users       = (): Collection<UserDoc>        => _db ? _db.collection<UserDoc>('users') : (memUsers as unknown as Collection<UserDoc>);
-export const wallets     = (): Collection<WalletDoc>      => _db ? _db.collection<WalletDoc>('wallets') : (memWallets as unknown as Collection<WalletDoc>);
-export const trades      = (): Collection<TradeDoc>       => _db ? _db.collection<TradeDoc>('trades') : (memTrades as unknown as Collection<TradeDoc>);
-export const weeklyUsage = (): Collection<WeeklyUsageDoc> => _db ? _db.collection<WeeklyUsageDoc>('weekly_usage') : (memWeeklyUsage as unknown as Collection<WeeklyUsageDoc>);
-export const candles     = (): Collection<CandleDoc>      => _db ? _db.collection<CandleDoc>('fx_candles') : (memCandles as unknown as Collection<CandleDoc>);
-export const sieveScrapes= (): Collection<SieveScrapeDoc> => _db ? _db.collection<SieveScrapeDoc>('sieve_scrapes') : (memSieveScrapes as unknown as Collection<SieveScrapeDoc>);
+/** Hand back the Mongo collection, or the memory stand-in where that is permitted. */
+function pick<T extends Record<string, any>>(name: string, mem: InMemoryCollection<T>): Collection<T> {
+  if (_db) return _db.collection<T>(name);
+  memoryStoreAllowed();
+  return mem as unknown as Collection<T>;
+}
+
+export const users       = (): Collection<UserDoc>        => pick('users', memUsers);
+export const wallets     = (): Collection<WalletDoc>      => pick('wallets', memWallets);
+export const trades      = (): Collection<TradeDoc>       => pick('trades', memTrades);
+export const weeklyUsage = (): Collection<WeeklyUsageDoc> => pick('weekly_usage', memWeeklyUsage);
+export const candles     = (): Collection<CandleDoc>      => pick('fx_candles', memCandles);
+export const sieveScrapes= (): Collection<SieveScrapeDoc> => pick('sieve_scrapes', memSieveScrapes);
 
 /* ------------------------------------------------------------------ */
 /* Compatibility shim: expose a db-like API for legacy callers         */

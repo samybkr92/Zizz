@@ -10,6 +10,7 @@
     "build":       "npm --prefix web run build && ./web/node_modules/.bin/esbuild server/src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/index.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
     "bundle:api":  "./web/node_modules/.bin/esbuild server/src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/index.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
     "start":       "npm --prefix server run start",
+  "check:mongo": "node --env-file-if-exists=.env.local --env-file-if-exists=server/.env.local scripts/check-mongo.mjs",
     "test":        "npm --prefix server run test",
     "typecheck":   "npm --prefix server run typecheck && npm --prefix web run typecheck"
   },

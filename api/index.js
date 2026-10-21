@@ -20,9 +20,9 @@ var __commonJS = (cb, mod) => function __require2() {
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    for (let key2 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key2) && key2 !== except)
+        __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
   }
   return to;
 };
@@ -156,11 +156,11 @@ var require_depd = __commonJS({
           break;
         }
       }
-      var key = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
-      if (key !== void 0 && key in this._warned) {
+      var key2 = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
+      if (key2 !== void 0 && key2 in this._warned) {
         return;
       }
-      this._warned[key] = true;
+      this._warned[key2] = true;
       var msg = message;
       if (!msg) {
         msg = callSite === depSite || !callSite.name ? defaultMessage(depSite) : defaultMessage(callSite);
@@ -480,7 +480,7 @@ var require_content_type = __commonJS({
       }
       var obj = new ContentType(type.toLowerCase());
       if (index !== -1) {
-        var key;
+        var key2;
         var match;
         var value;
         PARAM_REGEXP.lastIndex = index;
@@ -489,7 +489,7 @@ var require_content_type = __commonJS({
             throw new TypeError("invalid parameter format");
           }
           index += match[0].length;
-          key = match[1].toLowerCase();
+          key2 = match[1].toLowerCase();
           value = match[2];
           if (value.charCodeAt(0) === 34) {
             value = value.slice(1, -1);
@@ -497,7 +497,7 @@ var require_content_type = __commonJS({
               value = value.replace(QESC_REGEXP, "$1");
             }
           }
-          obj.parameters[key] = value;
+          obj.parameters[key2] = value;
         }
         if (index !== header.length) {
           throw new TypeError("invalid parameter format");
@@ -807,9 +807,9 @@ var require_http_errors = __commonJS({
         err.expose = status < 500;
         err.status = err.statusCode = status;
       }
-      for (var key in props) {
-        if (key !== "status" && key !== "statusCode") {
-          err[key] = props[key];
+      for (var key2 in props) {
+        if (key2 !== "status" && key2 !== "statusCode") {
+          err[key2] = props[key2];
         }
       }
       return err;
@@ -1225,13 +1225,13 @@ var require_node = __commonJS({
     exports.load = load;
     exports.useColors = useColors;
     exports.colors = [6, 2, 3, 4, 5, 1];
-    exports.inspectOpts = Object.keys(process.env).filter(function(key) {
-      return /^debug_/i.test(key);
-    }).reduce(function(obj, key) {
-      var prop = key.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
+    exports.inspectOpts = Object.keys(process.env).filter(function(key2) {
+      return /^debug_/i.test(key2);
+    }).reduce(function(obj, key2) {
+      var prop = key2.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
         return k.toUpperCase();
       });
-      var val = process.env[key];
+      var val = process.env[key2];
       if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
       else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
       else if (val === "null") val = null;
@@ -1437,17 +1437,17 @@ var require_safer = __commonJS({
     var buffer = __require("buffer");
     var Buffer2 = buffer.Buffer;
     var safer = {};
-    var key;
-    for (key in buffer) {
-      if (!buffer.hasOwnProperty(key)) continue;
-      if (key === "SlowBuffer" || key === "Buffer") continue;
-      safer[key] = buffer[key];
+    var key2;
+    for (key2 in buffer) {
+      if (!buffer.hasOwnProperty(key2)) continue;
+      if (key2 === "SlowBuffer" || key2 === "Buffer") continue;
+      safer[key2] = buffer[key2];
     }
     var Safer = safer.Buffer = {};
-    for (key in Buffer2) {
-      if (!Buffer2.hasOwnProperty(key)) continue;
-      if (key === "allocUnsafe" || key === "allocUnsafeSlow") continue;
-      Safer[key] = Buffer2[key];
+    for (key2 in Buffer2) {
+      if (!Buffer2.hasOwnProperty(key2)) continue;
+      if (key2 === "allocUnsafe" || key2 === "allocUnsafeSlow") continue;
+      Safer[key2] = Buffer2[key2];
     }
     safer.Buffer.prototype = Buffer2.prototype;
     if (!Safer.from || Safer.from === Uint8Array.from) {
@@ -4811,8 +4811,8 @@ var require_lib = __commonJS({
             enc = codecDef;
             break;
           case "object":
-            for (var key in codecDef)
-              codecOptions[key] = codecDef[key];
+            for (var key2 in codecDef)
+              codecOptions[key2] = codecDef[key2];
             if (!codecOptions.encodingName)
               codecOptions.encodingName = enc;
             enc = codecDef.type;
@@ -5431,7 +5431,7 @@ var require_media_typer = __commonJS({
       }
       var index = string.indexOf(";");
       var type = index !== -1 ? string.substr(0, index) : string;
-      var key;
+      var key2;
       var match;
       var obj = splitType(type);
       var params = {};
@@ -5442,12 +5442,12 @@ var require_media_typer = __commonJS({
           throw new TypeError("invalid parameter format");
         }
         index += match[0].length;
-        key = match[1].toLowerCase();
+        key2 = match[1].toLowerCase();
         value = match[2];
         if (value[0] === '"') {
           value = value.substr(1, value.length - 2).replace(qescRegExp, "$1");
         }
-        params[key] = value;
+        params[key2] = value;
       }
       if (index !== -1 && index !== string.length) {
         throw new TypeError("invalid parameter format");
@@ -14340,9 +14340,9 @@ var require_json = __commonJS({
     function normalizeJsonSyntaxError(error, obj) {
       var keys = Object.getOwnPropertyNames(error);
       for (var i = 0; i < keys.length; i++) {
-        var key = keys[i];
-        if (key !== "stack" && key !== "message") {
-          delete error[key];
+        var key2 = keys[i];
+        if (key2 !== "stack" && key2 !== "message") {
+          delete error[key2];
         }
       }
       error.stack = obj.stack.replace(error.message, obj.message);
@@ -14539,14 +14539,14 @@ var require_object_inspect = __commonJS({
     var gPO = (typeof Reflect === "function" ? Reflect.getPrototypeOf : Object.getPrototypeOf) || ([].__proto__ === Array.prototype ? function(O) {
       return O.__proto__;
     } : null);
-    function addNumericSeparator(num, str) {
-      if (num === Infinity || num === -Infinity || num !== num || num && num > -1e3 && num < 1e3 || $test.call(/e/, str)) {
+    function addNumericSeparator(num2, str) {
+      if (num2 === Infinity || num2 === -Infinity || num2 !== num2 || num2 && num2 > -1e3 && num2 < 1e3 || $test.call(/e/, str)) {
         return str;
       }
       var sepRegex = /[0-9](?=(?:[0-9]{3})+(?![0-9]))/g;
-      if (typeof num === "number") {
-        var int = num < 0 ? -$floor(-num) : $floor(num);
-        if (int !== num) {
+      if (typeof num2 === "number") {
+        var int = num2 < 0 ? -$floor(-num2) : $floor(num2);
+        if (int !== num2) {
           var intStr = String(int);
           var dec = $slice.call(str, intStr.length + 1);
           return $replace.call(intStr, sepRegex, "$&_") + "." + $replace.call($replace.call(dec, /([0-9]{3})/g, "$&_"), /_$/, "");
@@ -14690,8 +14690,8 @@ var require_object_inspect = __commonJS({
       if (isMap(obj)) {
         var mapParts = [];
         if (mapForEach) {
-          mapForEach.call(obj, function(value, key) {
-            mapParts.push(inspect(key, obj, true) + " => " + inspect(value, obj));
+          mapForEach.call(obj, function(value, key2) {
+            mapParts.push(inspect(key2, obj, true) + " => " + inspect(value, obj));
           });
         }
         return collectionOf("Map", mapSize.call(obj), mapParts, indent);
@@ -14809,11 +14809,11 @@ var require_object_inspect = __commonJS({
       }
       return false;
     }
-    var hasOwn = Object.prototype.hasOwnProperty || function(key) {
-      return key in this;
+    var hasOwn = Object.prototype.hasOwnProperty || function(key2) {
+      return key2 in this;
     };
-    function has(obj, key) {
-      return hasOwn.call(obj, key);
+    function has(obj, key2) {
+      return hasOwn.call(obj, key2);
     }
     function toStr(obj) {
       return objectToString.call(obj);
@@ -15004,19 +15004,19 @@ var require_object_inspect = __commonJS({
           symMap["$" + syms[k]] = syms[k];
         }
       }
-      for (var key in obj) {
-        if (!has(obj, key)) {
+      for (var key2 in obj) {
+        if (!has(obj, key2)) {
           continue;
         }
-        if (isArr && String(Number(key)) === key && key < obj.length) {
+        if (isArr && String(Number(key2)) === key2 && key2 < obj.length) {
           continue;
         }
-        if (hasShammedSymbols && symMap["$" + key] instanceof Symbol) {
+        if (hasShammedSymbols && symMap["$" + key2] instanceof Symbol) {
           continue;
-        } else if ($test.call(/[^\w$]/, key)) {
-          xs.push(inspect(key, obj) + ": " + inspect(obj[key], obj));
+        } else if ($test.call(/[^\w$]/, key2)) {
+          xs.push(inspect(key2, obj) + ": " + inspect(obj[key2], obj));
         } else {
-          xs.push(key + ": " + inspect(obj[key], obj));
+          xs.push(key2 + ": " + inspect(obj[key2], obj));
         }
       }
       if (typeof gOPS === "function") {
@@ -15037,11 +15037,11 @@ var require_side_channel_list = __commonJS({
     "use strict";
     var inspect = require_object_inspect();
     var $TypeError = require_type();
-    var listGetNode = function(list, key, isDelete) {
+    var listGetNode = function(list, key2, isDelete) {
       var prev = list;
       var curr;
       for (; (curr = prev.next) != null; prev = curr) {
-        if (curr.key === key) {
+        if (curr.key === key2) {
           prev.next = curr.next;
           if (!isDelete) {
             curr.next = /** @type {NonNullable<typeof list.next>} */
@@ -15052,60 +15052,60 @@ var require_side_channel_list = __commonJS({
         }
       }
     };
-    var listGet = function(objects, key) {
+    var listGet = function(objects, key2) {
       if (!objects) {
         return void 0;
       }
-      var node = listGetNode(objects, key);
+      var node = listGetNode(objects, key2);
       return node && node.value;
     };
-    var listSet = function(objects, key, value) {
-      var node = listGetNode(objects, key);
+    var listSet = function(objects, key2, value) {
+      var node = listGetNode(objects, key2);
       if (node) {
         node.value = value;
       } else {
         objects.next = /** @type {import('./list.d.ts').ListNode<typeof value, typeof key>} */
         {
           // eslint-disable-line no-param-reassign, no-extra-parens
-          key,
+          key: key2,
           next: objects.next,
           value
         };
       }
     };
-    var listHas = function(objects, key) {
+    var listHas = function(objects, key2) {
       if (!objects) {
         return false;
       }
-      return !!listGetNode(objects, key);
+      return !!listGetNode(objects, key2);
     };
-    var listDelete = function(objects, key) {
+    var listDelete = function(objects, key2) {
       if (objects) {
-        return listGetNode(objects, key, true);
+        return listGetNode(objects, key2, true);
       }
     };
     module.exports = function getSideChannelList() {
       var $o;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key));
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key2));
           }
         },
-        "delete": function(key) {
-          var deletedNode = listDelete($o, key);
+        "delete": function(key2) {
+          var deletedNode = listDelete($o, key2);
           if (deletedNode && $o && !$o.next) {
             $o = void 0;
           }
           return !!deletedNode;
         },
-        get: function(key) {
-          return listGet($o, key);
+        get: function(key2) {
+          return listGet($o, key2);
         },
-        has: function(key) {
-          return listHas($o, key);
+        has: function(key2) {
+          return listHas($o, key2);
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$o) {
             $o = {
               next: void 0
@@ -15114,7 +15114,7 @@ var require_side_channel_list = __commonJS({
           listSet(
             /** @type {NonNullable<typeof $o>} */
             $o,
-            key,
+            key2,
             value
           );
         }
@@ -15960,14 +15960,14 @@ var require_side_channel_map = __commonJS({
     function getSideChannelMap() {
       var $m;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key));
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key2));
           }
         },
-        "delete": function(key) {
+        "delete": function(key2) {
           if ($m) {
-            var result = $mapDelete($m, key);
+            var result = $mapDelete($m, key2);
             if ($mapSize($m) === 0) {
               $m = void 0;
             }
@@ -15975,22 +15975,22 @@ var require_side_channel_map = __commonJS({
           }
           return false;
         },
-        get: function(key) {
+        get: function(key2) {
           if ($m) {
-            return $mapGet($m, key);
+            return $mapGet($m, key2);
           }
         },
-        has: function(key) {
+        has: function(key2) {
           if ($m) {
-            return $mapHas($m, key);
+            return $mapHas($m, key2);
           }
           return false;
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$m) {
             $m = new $Map();
           }
-          $mapSet($m, key, value);
+          $mapSet($m, key2, value);
         }
       };
       return channel;
@@ -16018,50 +16018,50 @@ var require_side_channel_weakmap = __commonJS({
         var $wm;
         var $m;
         var channel = {
-          assert: function(key) {
-            if (!channel.has(key)) {
-              throw new $TypeError("Side channel does not contain " + inspect(key));
+          assert: function(key2) {
+            if (!channel.has(key2)) {
+              throw new $TypeError("Side channel does not contain " + inspect(key2));
             }
           },
-          "delete": function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          "delete": function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapDelete($wm, key);
+                return $weakMapDelete($wm, key2);
               }
             } else if (getSideChannelMap) {
               if ($m) {
-                return $m["delete"](key);
+                return $m["delete"](key2);
               }
             }
             return false;
           },
-          get: function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          get: function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapGet($wm, key);
+                return $weakMapGet($wm, key2);
               }
             }
-            return $m && $m.get(key);
+            return $m && $m.get(key2);
           },
-          has: function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          has: function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapHas($wm, key);
+                return $weakMapHas($wm, key2);
               }
             }
-            return !!$m && $m.has(key);
+            return !!$m && $m.has(key2);
           },
-          set: function(key, value) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          set: function(key2, value) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if (!$wm) {
                 $wm = new $WeakMap();
               }
-              $weakMapSet($wm, key, value);
+              $weakMapSet($wm, key2, value);
             } else if (getSideChannelMap) {
               if (!$m) {
                 $m = getSideChannelMap();
               }
-              $m.set(key, value);
+              $m.set(key2, value);
             }
           }
         };
@@ -16084,26 +16084,26 @@ var require_side_channel = __commonJS({
     module.exports = function getSideChannel() {
       var $channelData;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            var keyDesc = key && Object(key) === key ? "the given object key" : inspect(key);
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            var keyDesc = key2 && Object(key2) === key2 ? "the given object key" : inspect(key2);
             throw new $TypeError("Side channel does not contain " + keyDesc);
           }
         },
-        "delete": function(key) {
-          return !!$channelData && $channelData["delete"](key);
+        "delete": function(key2) {
+          return !!$channelData && $channelData["delete"](key2);
         },
-        get: function(key) {
-          return $channelData && $channelData.get(key);
+        get: function(key2) {
+          return $channelData && $channelData.get(key2);
         },
-        has: function(key) {
-          return !!$channelData && $channelData.has(key);
+        has: function(key2) {
+          return !!$channelData && $channelData.has(key2);
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$channelData) {
             $channelData = makeChannel();
           }
-          $channelData.set(key, value);
+          $channelData.set(key2, value);
         }
       };
       return channel;
@@ -16191,16 +16191,16 @@ var require_utils = __commonJS({
       }
       return obj;
     };
-    var setProperty = function setProperty2(obj, key, value) {
-      if (key === "__proto__" && defineProperty) {
-        defineProperty(obj, key, {
+    var setProperty = function setProperty2(obj, key2, value) {
+      if (key2 === "__proto__" && defineProperty) {
+        defineProperty(obj, key2, {
           configurable: true,
           enumerable: true,
           value,
           writable: true
         });
       } else {
-        obj[key] = value;
+        obj[key2] = value;
       }
     };
     var merge = function merge2(target, source, options) {
@@ -16276,19 +16276,19 @@ var require_utils = __commonJS({
         }
         return target;
       }
-      return Object.keys(source).reduce(function(acc, key) {
-        var value = source[key];
-        if (has.call(acc, key)) {
-          setProperty(acc, key, merge2(acc[key], value, options));
+      return Object.keys(source).reduce(function(acc, key2) {
+        var value = source[key2];
+        if (has.call(acc, key2)) {
+          setProperty(acc, key2, merge2(acc[key2], value, options));
         } else {
-          setProperty(acc, key, value);
+          setProperty(acc, key2, value);
         }
         if (isOverflow(source) && !isOverflow(acc)) {
           markOverflow(acc, getMaxIndex(source));
         }
         if (isOverflow(acc)) {
-          var keyNum = parseInt(key, 10);
-          if (String(keyNum) === key && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
+          var keyNum = parseInt(key2, 10);
+          if (String(keyNum) === key2 && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
             setMaxIndex(acc, keyNum);
           }
         }
@@ -16296,8 +16296,8 @@ var require_utils = __commonJS({
       }, mergeTarget);
     };
     var assign = function assignSingleSource(target, source) {
-      return Object.keys(source).reduce(function(acc, key) {
-        setProperty(acc, key, source[key]);
+      return Object.keys(source).reduce(function(acc, key2) {
+        setProperty(acc, key2, source[key2]);
         return acc;
       }, target);
     };
@@ -16373,10 +16373,10 @@ var require_utils = __commonJS({
         var obj = item.obj[item.prop];
         var keys = Object.keys(obj);
         for (var j = 0; j < keys.length; ++j) {
-          var key = keys[j];
-          var val = obj[key];
+          var key2 = keys[j];
+          var val = obj[key2];
           if (typeof val === "object" && val !== null && !refs.has(val)) {
-            queue[queue.length] = { obj, prop: key };
+            queue[queue.length] = { obj, prop: key2 };
             refs.set(val, true);
           }
         }
@@ -16456,8 +16456,8 @@ var require_stringify = __commonJS({
         return prefix + "[]";
       },
       comma: "comma",
-      indices: function indices(prefix, key) {
-        return prefix + "[" + key + "]";
+      indices: function indices(prefix, key2) {
+        return prefix + "[" + key2 + "]";
       },
       repeat: function repeat(prefix) {
         return prefix;
@@ -16569,12 +16569,12 @@ var require_stringify = __commonJS({
         return adjustedPrefix + "[]";
       }
       for (var j = 0; j < objKeys.length; ++j) {
-        var key = objKeys[j];
-        var value = typeof key === "object" && key && typeof key.value !== "undefined" ? key.value : obj[key];
+        var key2 = objKeys[j];
+        var value = typeof key2 === "object" && key2 && typeof key2.value !== "undefined" ? key2.value : obj[key2];
         if (skipNulls && value === null) {
           continue;
         }
-        var encodedKey = allowDots && encodeDotInKeys ? String(key).replace(/\./g, "%2E") : String(key);
+        var encodedKey = allowDots && encodeDotInKeys ? String(key2).replace(/\./g, "%2E") : String(key2);
         var keyPrefix = isArray(obj) ? typeof generateArrayPrefix === "function" ? generateArrayPrefix(adjustedPrefix, encodedKey) : adjustedPrefix : adjustedPrefix + (allowDots ? "." + encodedKey : "[" + encodedKey + "]");
         sideChannel.set(object, step);
         var valueSideChannel = getSideChannel();
@@ -16694,15 +16694,15 @@ var require_stringify = __commonJS({
       }
       var sideChannel = getSideChannel();
       for (var i = 0; i < objKeys.length; ++i) {
-        var key = objKeys[i];
-        if (typeof key === "undefined" || key === null) {
+        var key2 = objKeys[i];
+        if (typeof key2 === "undefined" || key2 === null) {
           continue;
         }
-        var value = obj[key];
+        var value = obj[key2];
         if (options.skipNulls && value === null) {
           continue;
         }
-        var encodedKey = options.encodeDotInKeys ? String(key).replace(/\./g, "%2E") : String(key);
+        var encodedKey = options.encodeDotInKeys ? String(key2).replace(/\./g, "%2E") : String(key2);
         pushToArray(keys, stringify(
           value,
           encodedKey,
@@ -16833,19 +16833,19 @@ var require_parse = __commonJS({
         var part = parts[i];
         var bracketEqualsPos = part.indexOf("]=");
         var pos = bracketEqualsPos === -1 ? part.indexOf("=") : bracketEqualsPos + 1;
-        var key;
+        var key2;
         var val;
         if (pos === -1) {
-          key = options.decoder(part, defaults.decoder, charset, "key");
+          key2 = options.decoder(part, defaults.decoder, charset, "key");
           val = options.strictNullHandling ? null : "";
         } else {
-          key = options.decoder(part.slice(0, pos), defaults.decoder, charset, "key");
-          if (key !== null) {
+          key2 = options.decoder(part.slice(0, pos), defaults.decoder, charset, "key");
+          if (key2 !== null) {
             val = utils.maybeMap(
               parseArrayValue(
                 part.slice(pos + 1),
                 options,
-                isArray(obj[key]) ? obj[key].length : 0
+                isArray(obj[key2]) ? obj[key2].length : 0
               ),
               function(encodedVal) {
                 return options.decoder(encodedVal, defaults.decoder, charset, "value");
@@ -16862,18 +16862,18 @@ var require_parse = __commonJS({
         if (options.comma && isArray(val) && val.length > options.arrayLimit) {
           val = utils.combine([], val, options.arrayLimit, options.plainObjects, options.throwOnLimitExceeded);
         }
-        if (key !== null) {
-          var existing = has.call(obj, key);
+        if (key2 !== null) {
+          var existing = has.call(obj, key2);
           if (existing && (options.duplicates === "combine" || part.indexOf("[]=") > -1)) {
-            obj[key] = utils.combine(
-              obj[key],
+            obj[key2] = utils.combine(
+              obj[key2],
               val,
               options.arrayLimit,
               options.plainObjects,
               options.throwOnLimitExceeded
             );
           } else if (!existing || options.duplicates === "last") {
-            obj[key] = val;
+            obj[key2] = val;
           }
         }
       }
@@ -16926,18 +16926,18 @@ var require_parse = __commonJS({
       return leaf;
     };
     var splitKeyIntoSegments = function splitKeyIntoSegments2(originalKey, options) {
-      var key = options.allowDots ? originalKey.replace(/\.([^.[]+)/g, "[$1]") : originalKey;
+      var key2 = options.allowDots ? originalKey.replace(/\.([^.[]+)/g, "[$1]") : originalKey;
       if (options.depth <= 0) {
-        if (!options.plainObjects && has.call(Object.prototype, key)) {
+        if (!options.plainObjects && has.call(Object.prototype, key2)) {
           if (!options.allowPrototypes) {
             return;
           }
         }
-        return [key];
+        return [key2];
       }
       var segments = [];
-      var first = key.indexOf("[");
-      var parent = first >= 0 ? key.slice(0, first) : key;
+      var first = key2.indexOf("[");
+      var parent = first >= 0 ? key2.slice(0, first) : key2;
       if (parent) {
         if (!options.plainObjects && has.call(Object.prototype, parent)) {
           if (!options.allowPrototypes) {
@@ -16946,7 +16946,7 @@ var require_parse = __commonJS({
         }
         segments[segments.length] = parent;
       }
-      var n = key.length;
+      var n = key2.length;
       var open = first;
       var collected = 0;
       while (open >= 0 && collected < options.depth) {
@@ -16954,7 +16954,7 @@ var require_parse = __commonJS({
         var i = open + 1;
         var close = -1;
         while (i < n && close < 0) {
-          var cu = key.charCodeAt(i);
+          var cu = key2.charCodeAt(i);
           if (cu === 91) {
             level += 1;
           } else if (cu === 93) {
@@ -16966,23 +16966,23 @@ var require_parse = __commonJS({
           i += 1;
         }
         if (close < 0) {
-          segments[segments.length] = "[" + key.slice(open) + "]";
+          segments[segments.length] = "[" + key2.slice(open) + "]";
           return segments;
         }
-        var seg = key.slice(open, close + 1);
+        var seg = key2.slice(open, close + 1);
         var content = seg.slice(1, -1);
         if (!options.plainObjects && has.call(Object.prototype, content) && !options.allowPrototypes) {
           return;
         }
         segments[segments.length] = seg;
         collected += 1;
-        open = key.indexOf("[", close + 1);
+        open = key2.indexOf("[", close + 1);
       }
       if (open >= 0) {
         if (options.strictDepth === true) {
           throw new RangeError("Input depth exceeded depth option of " + options.depth + " and strictDepth is true");
         }
-        segments[segments.length] = "[" + key.slice(open) + "]";
+        segments[segments.length] = "[" + key2.slice(open) + "]";
       }
       return segments;
     };
@@ -17056,8 +17056,8 @@ var require_parse = __commonJS({
       var obj = options.plainObjects ? { __proto__: null } : {};
       var keys = Object.keys(tempObj);
       for (var i = 0; i < keys.length; ++i) {
-        var key = keys[i];
-        var newObj = parseKeys(key, tempObj[key], options, typeof str === "string");
+        var key2 = keys[i];
+        var newObj = parseKeys(key2, tempObj[key2], options, typeof str === "string");
         obj = utils.merge(obj, newObj, options);
       }
       if (options.allowSparse === true) {
@@ -17576,8 +17576,8 @@ var require_finalhandler = __commonJS({
       var headers = /* @__PURE__ */ Object.create(null);
       var keys = Object.keys(err.headers);
       for (var i = 0; i < keys.length; i++) {
-        var key = keys[i];
-        headers[key] = err.headers[key];
+        var key2 = keys[i];
+        headers[key2] = err.headers[key2];
       }
       return headers;
     }
@@ -17652,8 +17652,8 @@ var require_finalhandler = __commonJS({
       }
       var keys = Object.keys(headers);
       for (var i = 0; i < keys.length; i++) {
-        var key = keys[i];
-        res.setHeader(key, headers[key]);
+        var key2 = keys[i];
+        res.setHeader(key2, headers[key2]);
       }
     }
   }
@@ -17736,7 +17736,7 @@ var require_path_to_regexp = __commonJS({
       }
       path = path.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
-        function(match, slash, format, key, capture, star, optional, offset) {
+        function(match, slash, format, key2, capture, star, optional, offset) {
           if (match[0] === "\\") {
             backtrack += match;
             pos += 2;
@@ -17771,7 +17771,7 @@ var require_path_to_regexp = __commonJS({
             return m2 === "*" ? "(.*)" : m2;
           }) : backtrack ? "((?:(?!/|" + backtrack + ").)+?)" : "([^/" + format + "]+?)";
           keys.push({
-            name: key,
+            name: key2,
             optional: !!optional,
             offset: offset + extraOffset
           });
@@ -17873,8 +17873,8 @@ var require_layer = __commonJS({
       var keys = this.keys;
       var params = this.params;
       for (var i = 1; i < match2.length; i++) {
-        var key = keys[i - 1];
-        var prop = key.name;
+        var key2 = keys[i - 1];
+        var prop = key2.name;
         var val = decode_param(match2[i]);
         if (val !== void 0 || !hasOwnProperty.call(params, prop)) {
           params[prop] = val;
@@ -18060,8 +18060,8 @@ var require_utils_merge = __commonJS({
   "server/node_modules/utils-merge/index.js"(exports, module) {
     exports = module.exports = function(a, b) {
       if (a && b) {
-        for (var key in b) {
-          a[key] = b[key];
+        for (var key2 in b) {
+          a[key2] = b[key2];
         }
       }
       return a;
@@ -18255,7 +18255,7 @@ var require_router = __commonJS({
       var i = 0;
       var name;
       var paramIndex = 0;
-      var key;
+      var key2;
       var paramVal;
       var paramCallbacks;
       var paramCalled;
@@ -18267,8 +18267,8 @@ var require_router = __commonJS({
           return done();
         }
         paramIndex = 0;
-        key = keys[i++];
-        name = key.name;
+        key2 = keys[i++];
+        name = key2.name;
         paramVal = req.params[name];
         paramCallbacks = params[name];
         paramCalled = called[name];
@@ -18288,7 +18288,7 @@ var require_router = __commonJS({
       }
       function paramCallback(err) {
         var fn = paramCallbacks[paramIndex++];
-        paramCalled.value = req.params[key.name];
+        paramCalled.value = req.params[key2.name];
         if (err) {
           paramCalled.error = err;
           param(err);
@@ -18296,7 +18296,7 @@ var require_router = __commonJS({
         }
         if (!fn) return param();
         try {
-          fn(req, res, paramCallback, paramVal, key.name);
+          fn(req, res, paramCallback, paramVal, key2.name);
         } catch (e) {
           paramCallback(e);
         }
@@ -18586,8 +18586,8 @@ var require_safe_buffer = __commonJS({
     var buffer = __require("buffer");
     var Buffer2 = buffer.Buffer;
     function copyProps(src, dst) {
-      for (var key in src) {
-        dst[key] = src[key];
+      for (var key2 in src) {
+        dst[key2] = src[key2];
       }
     }
     if (Buffer2.from && Buffer2.alloc && Buffer2.allocUnsafe && Buffer2.allocUnsafeSlow) {
@@ -18744,7 +18744,7 @@ var require_content_disposition = __commonJS({
       }
       var index = match[0].length;
       var type = match[1].toLowerCase();
-      var key;
+      var key2;
       var names = [];
       var params = {};
       var value;
@@ -18754,25 +18754,25 @@ var require_content_disposition = __commonJS({
           throw new TypeError("invalid parameter format");
         }
         index += match[0].length;
-        key = match[1].toLowerCase();
+        key2 = match[1].toLowerCase();
         value = match[2];
-        if (names.indexOf(key) !== -1) {
+        if (names.indexOf(key2) !== -1) {
           throw new TypeError("invalid duplicate parameter");
         }
-        names.push(key);
-        if (key.indexOf("*") + 1 === key.length) {
-          key = key.slice(0, -1);
+        names.push(key2);
+        if (key2.indexOf("*") + 1 === key2.length) {
+          key2 = key2.slice(0, -1);
           value = decodefield(value);
-          params[key] = value;
+          params[key2] = value;
           continue;
         }
-        if (typeof params[key] === "string") {
+        if (typeof params[key2] === "string") {
           continue;
         }
         if (value[0] === '"') {
           value = value.substr(1, value.length - 2).replace(QESC_REGEXP, "$1");
         }
-        params[key] = value;
+        params[key2] = value;
       }
       if (index !== -1 && index !== string.length) {
         throw new TypeError("invalid parameter format");
@@ -19712,8 +19712,8 @@ var require_send = __commonJS({
     function setHeaders(res, headers) {
       var keys = Object.keys(headers);
       for (var i = 0; i < keys.length; i++) {
-        var key = keys[i];
-        res.setHeader(key, headers[key]);
+        var key2 = keys[i];
+        res.setHeader(key2, headers[key2]);
       }
     }
   }
@@ -21286,14 +21286,14 @@ var require_mediaType = __commonJS({
         var kvps = splitParameters(match[3]).map(splitKeyValuePair);
         for (var j = 0; j < kvps.length; j++) {
           var pair = kvps[j];
-          var key = pair[0].toLowerCase();
+          var key2 = pair[0].toLowerCase();
           var val = pair[1];
           var value = val && val[0] === '"' && val[val.length - 1] === '"' ? val.substr(1, val.length - 2) : val;
-          if (key === "q") {
+          if (key2 === "q") {
             q = parseFloat(value);
             break;
           }
-          params[key] = value;
+          params[key2] = value;
         }
       }
       return {
@@ -21379,15 +21379,15 @@ var require_mediaType = __commonJS({
     }
     function splitKeyValuePair(str) {
       var index = str.indexOf("=");
-      var key;
+      var key2;
       var val;
       if (index === -1) {
-        key = str;
+        key2 = str;
       } else {
-        key = str.substr(0, index);
+        key2 = str.substr(0, index);
         val = str.substr(index + 1);
       }
-      return [key, val];
+      return [key2, val];
     }
     function splitMediaTypes(accept) {
       var accepts = accept.split(",");
@@ -21775,8 +21775,8 @@ var require_cookie = __commonJS({
         }
         var keyStartIdx = startIndex(str, index, eqIdx);
         var keyEndIdx = endIndex(str, eqIdx, keyStartIdx);
-        var key = str.slice(keyStartIdx, keyEndIdx);
-        if (!__hasOwnProperty.call(obj, key)) {
+        var key2 = str.slice(keyStartIdx, keyEndIdx);
+        if (!__hasOwnProperty.call(obj, key2)) {
           var valStartIdx = startIndex(str, eqIdx + 1, endIdx);
           var valEndIdx = endIndex(str, endIdx, valStartIdx);
           if (str.charCodeAt(valStartIdx) === 34 && str.charCodeAt(valEndIdx - 1) === 34) {
@@ -21784,7 +21784,7 @@ var require_cookie = __commonJS({
             valEndIdx--;
           }
           var val = str.slice(valStartIdx, valEndIdx);
-          obj[key] = tryDecode(val, dec);
+          obj[key2] = tryDecode(val, dec);
         }
         index = endIdx + 1;
       } while (index < len);
@@ -22254,9 +22254,9 @@ var require_response = __commonJS({
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
         for (var i = 0; i < keys.length; i++) {
-          var key = keys[i];
-          if (key.toLowerCase() !== "content-disposition") {
-            headers[key] = opts.headers[key];
+          var key2 = keys[i];
+          if (key2.toLowerCase() !== "content-disposition") {
+            headers[key2] = opts.headers[key2];
           }
         }
       }
@@ -22275,11 +22275,11 @@ var require_response = __commonJS({
       var keys = Object.keys(obj).filter(function(v) {
         return v !== "default";
       });
-      var key = keys.length > 0 ? req.accepts(keys) : false;
+      var key2 = keys.length > 0 ? req.accepts(keys) : false;
       this.vary("Accept");
-      if (key) {
-        this.set("Content-Type", normalizeType(key).value);
-        obj[key](req, this, next);
+      if (key2) {
+        this.set("Content-Type", normalizeType(key2).value);
+        obj[key2](req, this, next);
       } else if (obj.default) {
         obj.default(req, this, next);
       } else {
@@ -22320,8 +22320,8 @@ var require_response = __commonJS({
         }
         this.setHeader(field, value);
       } else {
-        for (var key in field) {
-          this.set(key, field[key]);
+        for (var key2 in field) {
+          this.set(key2, field[key2]);
         }
       }
       return this;
@@ -25289,8 +25289,8 @@ var require_bson = __commonJS({
         if (typeof object?.toBSON === "function") {
           object = object.toBSON();
         }
-        for (const key of Object.keys(object)) {
-          totalLength += calculateElement(key, object[key], serializeFunctions, false, ignoreUndefined);
+        for (const key2 of Object.keys(object)) {
+          totalLength += calculateElement(key2, object[key2], serializeFunctions, false, ignoreUndefined);
         }
       }
       return totalLength;
@@ -25585,8 +25585,8 @@ var require_bson = __commonJS({
         validationSetting = utf8ValidatedKeys;
       } else {
         globalUTFValidation = false;
-        const utf8ValidationValues = Object.keys(utf8ValidatedKeys).map(function(key) {
-          return utf8ValidatedKeys[key];
+        const utf8ValidationValues = Object.keys(utf8ValidatedKeys).map(function(key2) {
+          return utf8ValidatedKeys[key2];
         });
         if (utf8ValidationValues.length === 0) {
           throw new BSONError("UTF-8 validation setting cannot be empty");
@@ -25601,8 +25601,8 @@ var require_bson = __commonJS({
       }
       if (!globalUTFValidation) {
         utf8KeysSet = /* @__PURE__ */ new Set();
-        for (const key of Object.keys(utf8ValidatedKeys)) {
-          utf8KeysSet.add(key);
+        for (const key2 of Object.keys(utf8ValidatedKeys)) {
+          utf8KeysSet.add(key2);
         }
       }
       const startIndex = index;
@@ -25903,9 +25903,9 @@ var require_bson = __commonJS({
     }
     var regexp = /\x00/;
     var ignoreKeys = /* @__PURE__ */ new Set(["$db", "$ref", "$id", "$clusterTime"]);
-    function serializeString(buffer2, key, value, index) {
+    function serializeString(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_STRING;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes + 1;
       buffer2[index - 1] = 0;
       const size = ByteUtils.encodeUTF8Into(buffer2, value, index + 4);
@@ -25914,11 +25914,11 @@ var require_bson = __commonJS({
       buffer2[index++] = 0;
       return index;
     }
-    function serializeNumber(buffer2, key, value, index) {
+    function serializeNumber(buffer2, key2, value, index) {
       const isNegativeZero = Object.is(value, -0);
       const type = !isNegativeZero && Number.isSafeInteger(value) && value <= BSON_INT32_MAX && value >= BSON_INT32_MIN ? BSON_DATA_INT : BSON_DATA_NUMBER;
       buffer2[index++] = type;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       if (type === BSON_DATA_INT) {
@@ -25928,32 +25928,32 @@ var require_bson = __commonJS({
       }
       return index;
     }
-    function serializeBigInt(buffer2, key, value, index) {
+    function serializeBigInt(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_LONG;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index += numberOfWrittenBytes;
       buffer2[index++] = 0;
       index += NumberUtils.setBigInt64LE(buffer2, index, value);
       return index;
     }
-    function serializeNull(buffer2, key, _, index) {
+    function serializeNull(buffer2, key2, _, index) {
       buffer2[index++] = BSON_DATA_NULL;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       return index;
     }
-    function serializeBoolean(buffer2, key, value, index) {
+    function serializeBoolean(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_BOOLEAN;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       buffer2[index++] = value ? 1 : 0;
       return index;
     }
-    function serializeDate(buffer2, key, value, index) {
+    function serializeDate(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_DATE;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       const dateInMilis = Long.fromNumber(value.getTime());
@@ -25963,9 +25963,9 @@ var require_bson = __commonJS({
       index += NumberUtils.setInt32LE(buffer2, index, highBits);
       return index;
     }
-    function serializeRegExp(buffer2, key, value, index) {
+    function serializeRegExp(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_REGEXP;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       if (value.source && value.source.match(regexp) != null) {
@@ -25982,9 +25982,9 @@ var require_bson = __commonJS({
       buffer2[index++] = 0;
       return index;
     }
-    function serializeBSONRegExp(buffer2, key, value, index) {
+    function serializeBSONRegExp(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_REGEXP;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       if (value.pattern.match(regexp) != null) {
@@ -25997,7 +25997,7 @@ var require_bson = __commonJS({
       buffer2[index++] = 0;
       return index;
     }
-    function serializeMinMax(buffer2, key, value, index) {
+    function serializeMinMax(buffer2, key2, value, index) {
       if (value === null) {
         buffer2[index++] = BSON_DATA_NULL;
       } else if (value._bsontype === "MinKey") {
@@ -26005,22 +26005,22 @@ var require_bson = __commonJS({
       } else {
         buffer2[index++] = BSON_DATA_MAX_KEY;
       }
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       return index;
     }
-    function serializeObjectId(buffer2, key, value, index) {
+    function serializeObjectId(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_OID;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       index += value.serializeInto(buffer2, index);
       return index;
     }
-    function serializeBuffer(buffer2, key, value, index) {
+    function serializeBuffer(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_BINARY;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       const size = value.length;
@@ -26035,31 +26035,31 @@ var require_bson = __commonJS({
       index = index + size;
       return index;
     }
-    function serializeObject(buffer2, key, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path) {
+    function serializeObject(buffer2, key2, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path) {
       if (path.has(value)) {
         throw new BSONError("Cannot convert circular structure to BSON");
       }
       path.add(value);
       buffer2[index++] = Array.isArray(value) ? BSON_DATA_ARRAY : BSON_DATA_OBJECT;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       const endIndex = serializeInto(buffer2, value, checkKeys, index, depth + 1, serializeFunctions, ignoreUndefined, path);
       path.delete(value);
       return endIndex;
     }
-    function serializeDecimal128(buffer2, key, value, index) {
+    function serializeDecimal128(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_DECIMAL128;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       for (let i = 0; i < 16; i++)
         buffer2[index + i] = value.bytes[i];
       return index + 16;
     }
-    function serializeLong(buffer2, key, value, index) {
+    function serializeLong(buffer2, key2, value, index) {
       buffer2[index++] = value._bsontype === "Long" ? BSON_DATA_LONG : BSON_DATA_TIMESTAMP;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       const lowBits = value.getLowBits();
@@ -26068,26 +26068,26 @@ var require_bson = __commonJS({
       index += NumberUtils.setInt32LE(buffer2, index, highBits);
       return index;
     }
-    function serializeInt32(buffer2, key, value, index) {
+    function serializeInt32(buffer2, key2, value, index) {
       value = value.valueOf();
       buffer2[index++] = BSON_DATA_INT;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       index += NumberUtils.setInt32LE(buffer2, index, value);
       return index;
     }
-    function serializeDouble(buffer2, key, value, index) {
+    function serializeDouble(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_NUMBER;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       index += NumberUtils.setFloat64LE(buffer2, index, value.value);
       return index;
     }
-    function serializeFunction(buffer2, key, value, index) {
+    function serializeFunction(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_CODE;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       const functionString = value.toString();
@@ -26097,10 +26097,10 @@ var require_bson = __commonJS({
       buffer2[index++] = 0;
       return index;
     }
-    function serializeCode(buffer2, key, value, index, checkKeys = false, depth = 0, serializeFunctions = false, ignoreUndefined = true, path) {
+    function serializeCode(buffer2, key2, value, index, checkKeys = false, depth = 0, serializeFunctions = false, ignoreUndefined = true, path) {
       if (value.scope && typeof value.scope === "object") {
         buffer2[index++] = BSON_DATA_CODE_W_SCOPE;
-        const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+        const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
         index = index + numberOfWrittenBytes;
         buffer2[index++] = 0;
         let startIndex = index;
@@ -26117,7 +26117,7 @@ var require_bson = __commonJS({
         buffer2[index++] = 0;
       } else {
         buffer2[index++] = BSON_DATA_CODE;
-        const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+        const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
         index = index + numberOfWrittenBytes;
         buffer2[index++] = 0;
         const functionString = value.code.toString();
@@ -26128,9 +26128,9 @@ var require_bson = __commonJS({
       }
       return index;
     }
-    function serializeBinary(buffer2, key, value, index) {
+    function serializeBinary(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_BINARY;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       const data = value.buffer;
@@ -26155,9 +26155,9 @@ var require_bson = __commonJS({
       index = index + value.position;
       return index;
     }
-    function serializeSymbol(buffer2, key, value, index) {
+    function serializeSymbol(buffer2, key2, value, index) {
       buffer2[index++] = BSON_DATA_SYMBOL;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       const size = ByteUtils.encodeUTF8Into(buffer2, value.value, index + 4) + 1;
@@ -26166,9 +26166,9 @@ var require_bson = __commonJS({
       buffer2[index++] = 0;
       return index;
     }
-    function serializeDBRef(buffer2, key, value, index, depth, serializeFunctions, path) {
+    function serializeDBRef(buffer2, key2, value, index, depth, serializeFunctions, path) {
       buffer2[index++] = BSON_DATA_OBJECT;
-      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key, index);
+      const numberOfWrittenBytes = ByteUtils.encodeUTF8Into(buffer2, key2, index);
       index = index + numberOfWrittenBytes;
       buffer2[index++] = 0;
       let startIndex = index;
@@ -26211,64 +26211,64 @@ var require_bson = __commonJS({
       let index = startingIndex + 4;
       if (Array.isArray(object)) {
         for (let i = 0; i < object.length; i++) {
-          const key = `${i}`;
+          const key2 = `${i}`;
           let value = object[i];
           if (typeof value?.toBSON === "function") {
             value = value.toBSON();
           }
           const type = typeof value;
           if (value === void 0) {
-            index = serializeNull(buffer2, key, value, index);
+            index = serializeNull(buffer2, key2, value, index);
           } else if (value === null) {
-            index = serializeNull(buffer2, key, value, index);
+            index = serializeNull(buffer2, key2, value, index);
           } else if (type === "string") {
-            index = serializeString(buffer2, key, value, index);
+            index = serializeString(buffer2, key2, value, index);
           } else if (type === "number") {
-            index = serializeNumber(buffer2, key, value, index);
+            index = serializeNumber(buffer2, key2, value, index);
           } else if (type === "bigint") {
-            index = serializeBigInt(buffer2, key, value, index);
+            index = serializeBigInt(buffer2, key2, value, index);
           } else if (type === "boolean") {
-            index = serializeBoolean(buffer2, key, value, index);
+            index = serializeBoolean(buffer2, key2, value, index);
           } else if (type === "object" && value._bsontype == null) {
             if (value instanceof Date || isDate(value)) {
-              index = serializeDate(buffer2, key, value, index);
+              index = serializeDate(buffer2, key2, value, index);
             } else if (value instanceof Uint8Array || isUint8Array(value)) {
-              index = serializeBuffer(buffer2, key, value, index);
+              index = serializeBuffer(buffer2, key2, value, index);
             } else if (value instanceof RegExp || isRegExp(value)) {
-              index = serializeRegExp(buffer2, key, value, index);
+              index = serializeRegExp(buffer2, key2, value, index);
             } else {
-              index = serializeObject(buffer2, key, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
+              index = serializeObject(buffer2, key2, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
             }
           } else if (type === "object") {
             if (value[BSON_VERSION_SYMBOL] !== BSON_MAJOR_VERSION) {
               throw new BSONVersionError();
             } else if (value._bsontype === "ObjectId") {
-              index = serializeObjectId(buffer2, key, value, index);
+              index = serializeObjectId(buffer2, key2, value, index);
             } else if (value._bsontype === "Decimal128") {
-              index = serializeDecimal128(buffer2, key, value, index);
+              index = serializeDecimal128(buffer2, key2, value, index);
             } else if (value._bsontype === "Long" || value._bsontype === "Timestamp") {
-              index = serializeLong(buffer2, key, value, index);
+              index = serializeLong(buffer2, key2, value, index);
             } else if (value._bsontype === "Double") {
-              index = serializeDouble(buffer2, key, value, index);
+              index = serializeDouble(buffer2, key2, value, index);
             } else if (value._bsontype === "Code") {
-              index = serializeCode(buffer2, key, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
+              index = serializeCode(buffer2, key2, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
             } else if (value._bsontype === "Binary") {
-              index = serializeBinary(buffer2, key, value, index);
+              index = serializeBinary(buffer2, key2, value, index);
             } else if (value._bsontype === "BSONSymbol") {
-              index = serializeSymbol(buffer2, key, value, index);
+              index = serializeSymbol(buffer2, key2, value, index);
             } else if (value._bsontype === "DBRef") {
-              index = serializeDBRef(buffer2, key, value, index, depth, serializeFunctions, path);
+              index = serializeDBRef(buffer2, key2, value, index, depth, serializeFunctions, path);
             } else if (value._bsontype === "BSONRegExp") {
-              index = serializeBSONRegExp(buffer2, key, value, index);
+              index = serializeBSONRegExp(buffer2, key2, value, index);
             } else if (value._bsontype === "Int32") {
-              index = serializeInt32(buffer2, key, value, index);
+              index = serializeInt32(buffer2, key2, value, index);
             } else if (value._bsontype === "MinKey" || value._bsontype === "MaxKey") {
-              index = serializeMinMax(buffer2, key, value, index);
+              index = serializeMinMax(buffer2, key2, value, index);
             } else if (typeof value._bsontype !== "undefined") {
               throw new BSONError(`Unrecognized or invalid _bsontype: ${String(value._bsontype)}`);
             }
           } else if (type === "function" && serializeFunctions) {
-            index = serializeFunction(buffer2, key, value, index);
+            index = serializeFunction(buffer2, key2, value, index);
           }
         }
       } else if (object instanceof Map || isMap(object)) {
@@ -26279,77 +26279,77 @@ var require_bson = __commonJS({
           done = !!entry.done;
           if (done)
             continue;
-          const key = entry.value ? entry.value[0] : void 0;
+          const key2 = entry.value ? entry.value[0] : void 0;
           let value = entry.value ? entry.value[1] : void 0;
           if (typeof value?.toBSON === "function") {
             value = value.toBSON();
           }
           const type = typeof value;
-          if (typeof key === "string" && !ignoreKeys.has(key)) {
-            if (key.match(regexp) != null) {
-              throw new BSONError("key " + key + " must not contain null bytes");
+          if (typeof key2 === "string" && !ignoreKeys.has(key2)) {
+            if (key2.match(regexp) != null) {
+              throw new BSONError("key " + key2 + " must not contain null bytes");
             }
             if (checkKeys) {
-              if ("$" === key[0]) {
-                throw new BSONError("key " + key + " must not start with '$'");
-              } else if (key.includes(".")) {
-                throw new BSONError("key " + key + " must not contain '.'");
+              if ("$" === key2[0]) {
+                throw new BSONError("key " + key2 + " must not start with '$'");
+              } else if (key2.includes(".")) {
+                throw new BSONError("key " + key2 + " must not contain '.'");
               }
             }
           }
           if (value === void 0) {
             if (ignoreUndefined === false)
-              index = serializeNull(buffer2, key, value, index);
+              index = serializeNull(buffer2, key2, value, index);
           } else if (value === null) {
-            index = serializeNull(buffer2, key, value, index);
+            index = serializeNull(buffer2, key2, value, index);
           } else if (type === "string") {
-            index = serializeString(buffer2, key, value, index);
+            index = serializeString(buffer2, key2, value, index);
           } else if (type === "number") {
-            index = serializeNumber(buffer2, key, value, index);
+            index = serializeNumber(buffer2, key2, value, index);
           } else if (type === "bigint") {
-            index = serializeBigInt(buffer2, key, value, index);
+            index = serializeBigInt(buffer2, key2, value, index);
           } else if (type === "boolean") {
-            index = serializeBoolean(buffer2, key, value, index);
+            index = serializeBoolean(buffer2, key2, value, index);
           } else if (type === "object" && value._bsontype == null) {
             if (value instanceof Date || isDate(value)) {
-              index = serializeDate(buffer2, key, value, index);
+              index = serializeDate(buffer2, key2, value, index);
             } else if (value instanceof Uint8Array || isUint8Array(value)) {
-              index = serializeBuffer(buffer2, key, value, index);
+              index = serializeBuffer(buffer2, key2, value, index);
             } else if (value instanceof RegExp || isRegExp(value)) {
-              index = serializeRegExp(buffer2, key, value, index);
+              index = serializeRegExp(buffer2, key2, value, index);
             } else {
-              index = serializeObject(buffer2, key, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
+              index = serializeObject(buffer2, key2, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
             }
           } else if (type === "object") {
             if (value[BSON_VERSION_SYMBOL] !== BSON_MAJOR_VERSION) {
               throw new BSONVersionError();
             } else if (value._bsontype === "ObjectId") {
-              index = serializeObjectId(buffer2, key, value, index);
+              index = serializeObjectId(buffer2, key2, value, index);
             } else if (value._bsontype === "Decimal128") {
-              index = serializeDecimal128(buffer2, key, value, index);
+              index = serializeDecimal128(buffer2, key2, value, index);
             } else if (value._bsontype === "Long" || value._bsontype === "Timestamp") {
-              index = serializeLong(buffer2, key, value, index);
+              index = serializeLong(buffer2, key2, value, index);
             } else if (value._bsontype === "Double") {
-              index = serializeDouble(buffer2, key, value, index);
+              index = serializeDouble(buffer2, key2, value, index);
             } else if (value._bsontype === "Code") {
-              index = serializeCode(buffer2, key, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
+              index = serializeCode(buffer2, key2, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
             } else if (value._bsontype === "Binary") {
-              index = serializeBinary(buffer2, key, value, index);
+              index = serializeBinary(buffer2, key2, value, index);
             } else if (value._bsontype === "BSONSymbol") {
-              index = serializeSymbol(buffer2, key, value, index);
+              index = serializeSymbol(buffer2, key2, value, index);
             } else if (value._bsontype === "DBRef") {
-              index = serializeDBRef(buffer2, key, value, index, depth, serializeFunctions, path);
+              index = serializeDBRef(buffer2, key2, value, index, depth, serializeFunctions, path);
             } else if (value._bsontype === "BSONRegExp") {
-              index = serializeBSONRegExp(buffer2, key, value, index);
+              index = serializeBSONRegExp(buffer2, key2, value, index);
             } else if (value._bsontype === "Int32") {
-              index = serializeInt32(buffer2, key, value, index);
+              index = serializeInt32(buffer2, key2, value, index);
             } else if (value._bsontype === "MinKey" || value._bsontype === "MaxKey") {
-              index = serializeMinMax(buffer2, key, value, index);
+              index = serializeMinMax(buffer2, key2, value, index);
             } else if (typeof value._bsontype !== "undefined") {
               throw new BSONError(`Unrecognized or invalid _bsontype: ${String(value._bsontype)}`);
             }
           } else if (type === "function" && serializeFunctions) {
-            index = serializeFunction(buffer2, key, value, index);
+            index = serializeFunction(buffer2, key2, value, index);
           }
         }
       } else {
@@ -26359,77 +26359,77 @@ var require_bson = __commonJS({
             throw new BSONError("toBSON function did not return an object");
           }
         }
-        for (const key of Object.keys(object)) {
-          let value = object[key];
+        for (const key2 of Object.keys(object)) {
+          let value = object[key2];
           if (typeof value?.toBSON === "function") {
             value = value.toBSON();
           }
           const type = typeof value;
-          if (typeof key === "string" && !ignoreKeys.has(key)) {
-            if (key.match(regexp) != null) {
-              throw new BSONError("key " + key + " must not contain null bytes");
+          if (typeof key2 === "string" && !ignoreKeys.has(key2)) {
+            if (key2.match(regexp) != null) {
+              throw new BSONError("key " + key2 + " must not contain null bytes");
             }
             if (checkKeys) {
-              if ("$" === key[0]) {
-                throw new BSONError("key " + key + " must not start with '$'");
-              } else if (key.includes(".")) {
-                throw new BSONError("key " + key + " must not contain '.'");
+              if ("$" === key2[0]) {
+                throw new BSONError("key " + key2 + " must not start with '$'");
+              } else if (key2.includes(".")) {
+                throw new BSONError("key " + key2 + " must not contain '.'");
               }
             }
           }
           if (value === void 0) {
             if (ignoreUndefined === false)
-              index = serializeNull(buffer2, key, value, index);
+              index = serializeNull(buffer2, key2, value, index);
           } else if (value === null) {
-            index = serializeNull(buffer2, key, value, index);
+            index = serializeNull(buffer2, key2, value, index);
           } else if (type === "string") {
-            index = serializeString(buffer2, key, value, index);
+            index = serializeString(buffer2, key2, value, index);
           } else if (type === "number") {
-            index = serializeNumber(buffer2, key, value, index);
+            index = serializeNumber(buffer2, key2, value, index);
           } else if (type === "bigint") {
-            index = serializeBigInt(buffer2, key, value, index);
+            index = serializeBigInt(buffer2, key2, value, index);
           } else if (type === "boolean") {
-            index = serializeBoolean(buffer2, key, value, index);
+            index = serializeBoolean(buffer2, key2, value, index);
           } else if (type === "object" && value._bsontype == null) {
             if (value instanceof Date || isDate(value)) {
-              index = serializeDate(buffer2, key, value, index);
+              index = serializeDate(buffer2, key2, value, index);
             } else if (value instanceof Uint8Array || isUint8Array(value)) {
-              index = serializeBuffer(buffer2, key, value, index);
+              index = serializeBuffer(buffer2, key2, value, index);
             } else if (value instanceof RegExp || isRegExp(value)) {
-              index = serializeRegExp(buffer2, key, value, index);
+              index = serializeRegExp(buffer2, key2, value, index);
             } else {
-              index = serializeObject(buffer2, key, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
+              index = serializeObject(buffer2, key2, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
             }
           } else if (type === "object") {
             if (value[BSON_VERSION_SYMBOL] !== BSON_MAJOR_VERSION) {
               throw new BSONVersionError();
             } else if (value._bsontype === "ObjectId") {
-              index = serializeObjectId(buffer2, key, value, index);
+              index = serializeObjectId(buffer2, key2, value, index);
             } else if (value._bsontype === "Decimal128") {
-              index = serializeDecimal128(buffer2, key, value, index);
+              index = serializeDecimal128(buffer2, key2, value, index);
             } else if (value._bsontype === "Long" || value._bsontype === "Timestamp") {
-              index = serializeLong(buffer2, key, value, index);
+              index = serializeLong(buffer2, key2, value, index);
             } else if (value._bsontype === "Double") {
-              index = serializeDouble(buffer2, key, value, index);
+              index = serializeDouble(buffer2, key2, value, index);
             } else if (value._bsontype === "Code") {
-              index = serializeCode(buffer2, key, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
+              index = serializeCode(buffer2, key2, value, index, checkKeys, depth, serializeFunctions, ignoreUndefined, path);
             } else if (value._bsontype === "Binary") {
-              index = serializeBinary(buffer2, key, value, index);
+              index = serializeBinary(buffer2, key2, value, index);
             } else if (value._bsontype === "BSONSymbol") {
-              index = serializeSymbol(buffer2, key, value, index);
+              index = serializeSymbol(buffer2, key2, value, index);
             } else if (value._bsontype === "DBRef") {
-              index = serializeDBRef(buffer2, key, value, index, depth, serializeFunctions, path);
+              index = serializeDBRef(buffer2, key2, value, index, depth, serializeFunctions, path);
             } else if (value._bsontype === "BSONRegExp") {
-              index = serializeBSONRegExp(buffer2, key, value, index);
+              index = serializeBSONRegExp(buffer2, key2, value, index);
             } else if (value._bsontype === "Int32") {
-              index = serializeInt32(buffer2, key, value, index);
+              index = serializeInt32(buffer2, key2, value, index);
             } else if (value._bsontype === "MinKey" || value._bsontype === "MaxKey") {
-              index = serializeMinMax(buffer2, key, value, index);
+              index = serializeMinMax(buffer2, key2, value, index);
             } else if (typeof value._bsontype !== "undefined") {
               throw new BSONError(`Unrecognized or invalid _bsontype: ${String(value._bsontype)}`);
             }
           } else if (type === "function" && serializeFunctions) {
-            index = serializeFunction(buffer2, key, value, index);
+            index = serializeFunction(buffer2, key2, value, index);
           }
         }
       }
@@ -26686,9 +26686,9 @@ var require_bson = __commonJS({
         relaxed: options?.relaxed ?? true,
         legacy: options?.legacy ?? false
       };
-      return JSON.parse(text, (key, value) => {
-        if (key.indexOf("\0") !== -1) {
-          throw new BSONError(`BSON Document field names cannot contain null bytes, found: ${JSON.stringify(key)}`);
+      return JSON.parse(text, (key2, value) => {
+        if (key2.indexOf("\0") !== -1) {
+          throw new BSONError(`BSON Document field names cannot contain null bytes, found: ${JSON.stringify(key2)}`);
         }
         return deserializeValue(value, ejsonOptions);
       });
@@ -28424,8 +28424,8 @@ var require_server_selection = __commonJS({
       const keys = Object.keys(tagSet);
       const serverTagKeys = Object.keys(serverTags);
       for (let i = 0; i < keys.length; ++i) {
-        const key = keys[i];
-        if (serverTagKeys.indexOf(key) === -1 || serverTags[key] !== tagSet[key]) {
+        const key2 = keys[i];
+        if (serverTagKeys.indexOf(key2) === -1 || serverTags[key2] !== tagSet[key2]) {
           return false;
         }
       }
@@ -29591,8 +29591,8 @@ var require_utils3 = __commonJS({
       const keys = Object.keys(doc);
       if (options?.ignoreUndefined) {
         let allUndefined = true;
-        for (const key of keys) {
-          if (doc[key] !== void 0) {
+        for (const key2 of keys) {
+          if (doc[key2] !== void 0) {
             allUndefined = false;
             break;
           }
@@ -31469,7 +31469,7 @@ var require_sort = __commonJS({
       return new Map(sortEntries);
     }
     function stringsToMap(t) {
-      const sortEntries = t.map((key) => [`${key}`, 1]);
+      const sortEntries = t.map((key2) => [`${key2}`, 1]);
       return new Map(sortEntries);
     }
     function objectToMap(t) {
@@ -32690,15 +32690,15 @@ var require_mongo_logger = __commonJS({
     function stringifyWithMaxLen(value, maxDocumentLength, options = {}) {
       let strToTruncate = "";
       let currentLength = 0;
-      const maxDocumentLengthEnsurer = function maxDocumentLengthEnsurer2(key, value2) {
+      const maxDocumentLengthEnsurer = function maxDocumentLengthEnsurer2(key2, value2) {
         if (currentLength >= maxDocumentLength) {
           return void 0;
         }
-        if (key === "") {
+        if (key2 === "") {
           currentLength += 1;
           return value2;
         }
-        currentLength += key.length + 4;
+        currentLength += key2.length + 4;
         if (value2 == null)
           return value2;
         switch (typeof value2) {
@@ -33006,9 +33006,9 @@ var require_mongo_logger = __commonJS({
           log.newDescription = log.reply = stringifyWithMaxLen(logObject.newDescription, maxDocumentLength);
           return log;
         default:
-          for (const [key, value] of Object.entries(logObject)) {
+          for (const [key2, value] of Object.entries(logObject)) {
             if (value != null)
-              log[key] = value;
+              log[key2] = value;
           }
       }
       return log;
@@ -33317,8 +33317,8 @@ var require_deps = __commonJS({
     function makeErrorModule(error) {
       const props = error ? { kModuleError: error } : {};
       return new Proxy(props, {
-        get: (_, key) => {
-          if (key === "kModuleError") {
+        get: (_, key2) => {
+          if (key2 === "kModuleError") {
             return error;
           }
           throw error;
@@ -33980,13 +33980,13 @@ var require_client_metadata = __commonJS({
         this.maxSize = maxSize;
       }
       /** Only adds key/value if the bsonByteLength is less than MAX_SIZE */
-      ifItFitsItSits(key, value) {
-        const newElementSize = bson_1.BSON.serialize((/* @__PURE__ */ new Map()).set(key, value)).byteLength - 5;
+      ifItFitsItSits(key2, value) {
+        const newElementSize = bson_1.BSON.serialize((/* @__PURE__ */ new Map()).set(key2, value)).byteLength - 5;
         if (newElementSize + this.documentSize > this.maxSize) {
           return false;
         }
         this.documentSize += newElementSize;
-        this.document.set(key, value);
+        this.document.set(key2, value);
         return true;
       }
       toObject() {
@@ -34031,8 +34031,8 @@ var require_client_metadata = __commonJS({
       }
       const osInfo = (/* @__PURE__ */ new Map()).set("name", process2.platform).set("architecture", process2.arch).set("version", os.release()).set("type", os.type());
       if (!metadataDocument.ifItFitsItSits("os", osInfo)) {
-        for (const key of osInfo.keys()) {
-          osInfo.delete(key);
+        for (const key2 of osInfo.keys()) {
+          osInfo.delete(key2);
           if (osInfo.size === 0)
             break;
           if (metadataDocument.ifItFitsItSits("os", osInfo))
@@ -34042,8 +34042,8 @@ var require_client_metadata = __commonJS({
       const faasEnv = getFAASEnv();
       if (faasEnv != null) {
         if (!metadataDocument.ifItFitsItSits("env", faasEnv)) {
-          for (const key of faasEnv.keys()) {
-            faasEnv.delete(key);
+          for (const key2 of faasEnv.keys()) {
+            faasEnv.delete(key2);
             if (faasEnv.size === 0)
               break;
             if (metadataDocument.ifItFitsItSits("env", faasEnv))
@@ -34072,9 +34072,9 @@ var require_client_metadata = __commonJS({
         return originalMetadata;
       const extendedMetadata = new LimitedSizeDocument(512);
       const extendedEnvMetadata = { ...originalMetadata?.env, container: containerMetadata };
-      for (const [key, val] of Object.entries(originalMetadata)) {
-        if (key !== "env") {
-          extendedMetadata.ifItFitsItSits(key, val);
+      for (const [key2, val] of Object.entries(originalMetadata)) {
+        if (key2 !== "env") {
+          extendedMetadata.ifItFitsItSits(key2, val);
         } else {
           if (!extendedMetadata.ifItFitsItSits("env", extendedEnvMetadata)) {
             extendedMetadata.ifItFitsItSits("env", val);
@@ -34498,10 +34498,10 @@ var require_utils4 = __commonJS({
     }
     var hasOwn = Function.prototype.call.bind(Object.prototype.hasOwnProperty);
     function define(target, source) {
-      for (const key of Reflect.ownKeys(source)) {
-        const descriptor = Reflect.getOwnPropertyDescriptor(source, key);
-        if (descriptor && !Reflect.defineProperty(target, key, descriptor)) {
-          throw new TypeError(`Cannot redefine property: ${String(key)}`);
+      for (const key2 of Reflect.ownKeys(source)) {
+        const descriptor = Reflect.getOwnPropertyDescriptor(source, key2);
+        if (descriptor && !Reflect.defineProperty(target, key2, descriptor)) {
+          throw new TypeError(`Cannot redefine property: ${String(key2)}`);
         }
       }
     }
@@ -34587,17 +34587,17 @@ var require_utils4 = __commonJS({
         return false;
       }
     }
-    function iteratorResult([key, value], kind) {
+    function iteratorResult([key2, value], kind) {
       let result;
       switch (kind) {
         case "key":
-          result = key;
+          result = key2;
           break;
         case "value":
           result = value;
           break;
         case "key+value":
-          result = [key, value];
+          result = [key2, value];
           break;
       }
       return { value: result, done: false };
@@ -36793,15 +36793,15 @@ var require_URLSearchParams = __commonJS({
                     );
                   } else {
                     const result = /* @__PURE__ */ Object.create(null);
-                    for (const key of Reflect.ownKeys(curArg)) {
-                      const desc = Object.getOwnPropertyDescriptor(curArg, key);
+                    for (const key2 of Reflect.ownKeys(curArg)) {
+                      const desc = Object.getOwnPropertyDescriptor(curArg, key2);
                       if (desc && desc.enumerable) {
-                        let typedKey = key;
+                        let typedKey = key2;
                         typedKey = conversions["USVString"](typedKey, {
                           context: "Failed to construct 'URLSearchParams': parameter 1 record's key",
                           globals: globalObject
                         });
-                        let typedValue = curArg[key];
+                        let typedValue = curArg[key2];
                         typedValue = conversions["USVString"](typedValue, {
                           context: "Failed to construct 'URLSearchParams': parameter 1 record's value",
                           globals: globalObject
@@ -37049,8 +37049,8 @@ var require_URLSearchParams = __commonJS({
           let pairs = Array.from(this[implSymbol]);
           let i = 0;
           while (i < pairs.length) {
-            const [key, value] = pairs[i].map(utils.tryWrapperForImpl);
-            callback.call(thisArg, value, key, this);
+            const [key2, value] = pairs[i].map(utils.tryWrapperForImpl);
+            callback.call(thisArg, value, key2, this);
             pairs = Array.from(this[implSymbol]);
             i++;
           }
@@ -37869,9 +37869,9 @@ var require_lib4 = __commonJS({
       }
       _normalizeKey(name) {
         name = `${name}`;
-        for (const key of this.keys()) {
-          if (key.toLowerCase() === name.toLowerCase()) {
-            name = key;
+        for (const key2 of this.keys()) {
+          if (key2.toLowerCase() === name.toLowerCase()) {
+            name = key2;
             break;
           }
         }
@@ -38398,10 +38398,10 @@ var require_commands = __commonJS({
        */
       extractDocumentSequences(document2) {
         const chunks = [];
-        for (const [key, value] of Object.entries(document2)) {
+        for (const [key2, value] of Object.entries(document2)) {
           if (value instanceof DocumentSequence) {
             chunks.push(value.toBin());
-            delete document2[key];
+            delete document2[key2];
           }
         }
         if (chunks.length > 0) {
@@ -38668,10 +38668,10 @@ var require_crypto_callbacks = __commonJS({
     exports.signRsaSha256Hook = signRsaSha256Hook;
     var crypto = __require("crypto");
     function makeAES256Hook(method, mode) {
-      return function(key, iv, input, output) {
+      return function(key2, iv, input, output) {
         let result;
         try {
-          const cipher = crypto[method](mode, key, iv);
+          const cipher = crypto[method](mode, key2, iv);
           cipher.setAutoPadding(false);
           result = cipher.update(input);
           const final = cipher.final();
@@ -38704,10 +38704,10 @@ var require_crypto_callbacks = __commonJS({
       return result.length;
     }
     function makeHmacHook(algorithm) {
-      return (key, input, output) => {
+      return (key2, input, output) => {
         let result;
         try {
-          result = crypto.createHmac(algorithm, key).update(input).digest();
+          result = crypto.createHmac(algorithm, key2).update(input).digest();
         } catch (e) {
           return e;
         }
@@ -38715,12 +38715,12 @@ var require_crypto_callbacks = __commonJS({
         return result.length;
       };
     }
-    function signRsaSha256Hook(key, input, output) {
+    function signRsaSha256Hook(key2, input, output) {
       let result;
       try {
         const signer = crypto.createSign("sha256WithRSAEncryption");
         const privateKey = Buffer.from(`-----BEGIN PRIVATE KEY-----
-${key.toString("base64")}
+${key2.toString("base64")}
 -----END PRIVATE KEY-----
 `);
         result = signer.update(input).end().sign(privateKey);
@@ -39259,8 +39259,8 @@ var require_state_machine = __commonJS({
               if (keys.length === 0) {
                 result = EMPTY_V ??= (0, bson_1.serialize)({ v: [] });
               }
-              for (const key of keys) {
-                context.addMongoOperationResponse((0, bson_1.serialize)(key));
+              for (const key2 of keys) {
+                context.addMongoOperationResponse((0, bson_1.serialize)(key2));
               }
               context.finishMongoOperation();
               break;
@@ -39719,13 +39719,13 @@ var require_client_encryption = __commonJS({
           return {};
         }
         const { db: dbName, collection: collectionName } = utils_1.MongoDBCollectionNamespace.fromString(this._keyVaultNamespace);
-        const replacements = dataKeys.map((key) => ({
+        const replacements = dataKeys.map((key2) => ({
           updateOne: {
-            filter: { _id: key._id },
+            filter: { _id: key2._id },
             update: {
               $set: {
-                masterKey: key.masterKey,
-                keyMaterial: key.keyMaterial
+                masterKey: key2.masterKey,
+                keyMaterial: key2.keyMaterial
               },
               $currentDate: {
                 updateDate: true
@@ -40443,13 +40443,13 @@ var require_encrypter = __commonJS({
         let internalClient = this.internalClient;
         if (internalClient == null) {
           const clonedOptions = {};
-          for (const key of [
+          for (const key2 of [
             ...Object.getOwnPropertyNames(options),
             ...Object.getOwnPropertySymbols(options)
           ]) {
-            if (["autoEncryption", "minPoolSize", "servers", "caseTranslate", "dbName"].includes(key))
+            if (["autoEncryption", "minPoolSize", "servers", "caseTranslate", "dbName"].includes(key2))
               continue;
-            Reflect.set(clonedOptions, key, Reflect.get(options, key));
+            Reflect.set(clonedOptions, key2, Reflect.get(options, key2));
           }
           clonedOptions.minPoolSize = 0;
           internalClient = new mongo_client_1.MongoClient(uri, clonedOptions);
@@ -41545,14 +41545,14 @@ var require_command_monitoring_events = __commonJS({
           result = Object.assign({}, command.query.$query);
         } else {
           result = { find: collectionName(command) };
-          Object.keys(LEGACY_FIND_QUERY_MAP).forEach((key) => {
-            if (command.query[key] != null) {
-              result[LEGACY_FIND_QUERY_MAP[key]] = { ...command.query[key] };
+          Object.keys(LEGACY_FIND_QUERY_MAP).forEach((key2) => {
+            if (command.query[key2] != null) {
+              result[LEGACY_FIND_QUERY_MAP[key2]] = { ...command.query[key2] };
             }
           });
         }
-        Object.keys(LEGACY_FIND_OPTIONS_MAP).forEach((key) => {
-          const legacyKey = key;
+        Object.keys(LEGACY_FIND_OPTIONS_MAP).forEach((key2) => {
+          const legacyKey = key2;
           if (command[legacyKey] != null) {
             result[LEGACY_FIND_OPTIONS_MAP[legacyKey]] = command[legacyKey];
           }
@@ -41719,7 +41719,7 @@ var require_server_description = __commonJS({
     function tagsStrictEqual(tags, tags2) {
       const tagsKeys = Object.keys(tags);
       const tags2Keys = Object.keys(tags2);
-      return tagsKeys.length === tags2Keys.length && tagsKeys.every((key) => tags2[key] === tags[key]);
+      return tagsKeys.length === tags2Keys.length && tagsKeys.every((key2) => tags2[key2] === tags[key2]);
     }
     function compareTopologyVersion(currentTv, newTv) {
       if (currentTv == null || newTv == null) {
@@ -44764,21 +44764,21 @@ var require_connection_string = __commonJS({
       }
       const hostAddresses = addresses.map((r) => utils_1.HostAddress.fromString(`${r.name}:${r.port ?? 27017}`));
       validateLoadBalancedOptions(hostAddresses, options, true);
-      let record;
+      let record2;
       try {
-        record = await txtResolutionPromise;
+        record2 = await txtResolutionPromise;
       } catch (error) {
         if (error.code !== "ENODATA" && error.code !== "ENOTFOUND") {
           throw error;
         }
         return hostAddresses;
       }
-      if (record.length > 1) {
+      if (record2.length > 1) {
         throw new error_1.MongoParseError("Multiple text records not allowed");
       }
-      const txtRecordOptions = new url_1.URLSearchParams(record[0].join(""));
+      const txtRecordOptions = new url_1.URLSearchParams(record2[0].join(""));
       const txtRecordOptionKeys = [...txtRecordOptions.keys()];
-      if (txtRecordOptionKeys.some((key) => !VALID_TXT_RECORDS.includes(key))) {
+      if (txtRecordOptionKeys.some((key2) => !VALID_TXT_RECORDS.includes(key2))) {
         throw new error_1.MongoParseError(`Text record may only set any of: ${VALID_TXT_RECORDS.join(", ")}`);
       }
       if (VALID_TXT_RECORDS.some((option) => txtRecordOptions.get(option) === "")) {
@@ -44845,11 +44845,11 @@ var require_connection_string = __commonJS({
       }
       const keyValuePairs = value.split(",");
       for (const keyValue of keyValuePairs) {
-        const [key, value2] = keyValue.split(/:(.*)/);
+        const [key2, value2] = keyValue.split(/:(.*)/);
         if (value2 == null) {
           throw new error_1.MongoParseError("Cannot have undefined values in key value pairs");
         }
-        yield [key, value2];
+        yield [key2, value2];
       }
     }
     var CaseInsensitiveMap = class extends Map {
@@ -44900,17 +44900,17 @@ var require_connection_string = __commonJS({
         }
         urlOptions.set("auth", [auth]);
       }
-      for (const key of url.searchParams.keys()) {
-        const values = url.searchParams.getAll(key);
-        const isReadPreferenceTags = /readPreferenceTags/i.test(key);
+      for (const key2 of url.searchParams.keys()) {
+        const values = url.searchParams.getAll(key2);
+        const isReadPreferenceTags = /readPreferenceTags/i.test(key2);
         if (!isReadPreferenceTags && values.length > 1) {
-          throw new error_1.MongoInvalidArgumentError(`URI option "${key}" cannot appear more than once in the connection string`);
+          throw new error_1.MongoInvalidArgumentError(`URI option "${key2}" cannot appear more than once in the connection string`);
         }
         if (!isReadPreferenceTags && values.includes("")) {
-          throw new error_1.MongoAPIError(`URI option "${key}" cannot be specified with no value`);
+          throw new error_1.MongoAPIError(`URI option "${key2}" cannot be specified with no value`);
         }
-        if (!urlOptions.has(key)) {
-          urlOptions.set(key, values);
+        if (!urlOptions.has(key2)) {
+          urlOptions.set(key2, values);
         }
       }
       const objectOptions = new CaseInsensitiveMap(Object.entries(options).filter(([, v]) => v != null));
@@ -44930,15 +44930,15 @@ var require_connection_string = __commonJS({
       }
       const allProvidedOptions = new CaseInsensitiveMap();
       const allProvidedKeys = /* @__PURE__ */ new Set([...urlOptions.keys(), ...objectOptions.keys()]);
-      for (const key of allProvidedKeys) {
+      for (const key2 of allProvidedKeys) {
         const values = [];
-        const objectOptionValue = objectOptions.get(key);
+        const objectOptionValue = objectOptions.get(key2);
         if (objectOptionValue != null) {
           values.push(objectOptionValue);
         }
-        const urlValues = urlOptions.get(key) ?? [];
+        const urlValues = urlOptions.get(key2) ?? [];
         values.push(...urlValues);
-        allProvidedOptions.set(key, values);
+        allProvidedOptions.set(key2, values);
       }
       if (allProvidedOptions.has("tls") || allProvidedOptions.has("ssl")) {
         const tlsAndSslOpts = (allProvidedOptions.get("tls") || []).concat(allProvidedOptions.get("ssl") || []).map(getBoolean.bind(null, "tls/ssl"));
@@ -44953,19 +44953,19 @@ var require_connection_string = __commonJS({
         const isOrAre = unsupportedOptions.size > 1 ? "are" : "is";
         throw new error_1.MongoParseError(`${optionWord} ${Array.from(unsupportedOptions).join(", ")} ${isOrAre} not supported`);
       }
-      for (const [key, descriptor] of Object.entries(exports.OPTIONS)) {
-        const values = allProvidedOptions.get(key);
+      for (const [key2, descriptor] of Object.entries(exports.OPTIONS)) {
+        const values = allProvidedOptions.get(key2);
         if (!values || values.length === 0) {
-          if (exports.DEFAULT_OPTIONS.has(key)) {
-            setOption(mongoOptions, key, descriptor, [exports.DEFAULT_OPTIONS.get(key)]);
+          if (exports.DEFAULT_OPTIONS.has(key2)) {
+            setOption(mongoOptions, key2, descriptor, [exports.DEFAULT_OPTIONS.get(key2)]);
           }
         } else {
           const { deprecated } = descriptor;
           if (deprecated) {
             const deprecatedMsg = typeof deprecated === "string" ? `: ${deprecated}` : "";
-            (0, utils_1.emitWarning)(`${key} is a deprecated option${deprecatedMsg}`);
+            (0, utils_1.emitWarning)(`${key2} is a deprecated option${deprecatedMsg}`);
           }
-          setOption(mongoOptions, key, descriptor, values);
+          setOption(mongoOptions, key2, descriptor, values);
         }
       }
       if (mongoOptions.credentials) {
@@ -45028,7 +45028,7 @@ var require_connection_string = __commonJS({
       if (mongoOptions.proxyUsername && !mongoOptions.proxyPassword || !mongoOptions.proxyUsername && mongoOptions.proxyPassword) {
         throw new error_1.MongoParseError("Can only specify both of proxy username/password or neither");
       }
-      const proxyOptions = ["proxyHost", "proxyPort", "proxyUsername", "proxyPassword"].map((key) => urlOptions.get(key) ?? []);
+      const proxyOptions = ["proxyHost", "proxyPort", "proxyUsername", "proxyPassword"].map((key2) => urlOptions.get(key2) ?? []);
       if (proxyOptions.some((options2) => options2.length > 1)) {
         throw new error_1.MongoParseError("Proxy options cannot be specified multiple times in the connection string");
       }
@@ -45065,9 +45065,9 @@ var require_connection_string = __commonJS({
       }
       return;
     }
-    function setOption(mongoOptions, key, descriptor, values) {
+    function setOption(mongoOptions, key2, descriptor, values) {
       const { target, type, transform } = descriptor;
-      const name = target ?? key;
+      const name = target ?? key2;
       switch (type) {
         case "boolean":
           mongoOptions[name] = getBoolean(name, values[0]);
@@ -45151,11 +45151,11 @@ var require_connection_string = __commonJS({
           let mechanismProperties = /* @__PURE__ */ Object.create(null);
           for (const optionValue of values) {
             if (typeof optionValue === "string") {
-              for (const [key, value] of entriesFromString(optionValue)) {
+              for (const [key2, value] of entriesFromString(optionValue)) {
                 try {
-                  mechanismProperties[key] = getBoolean(key, value);
+                  mechanismProperties[key2] = getBoolean(key2, value);
                 } catch {
-                  mechanismProperties[key] = value;
+                  mechanismProperties[key2] = value;
                 }
               }
             } else {
@@ -45948,24 +45948,24 @@ var require_indexes = __commonJS({
       return Array.isArray(t) && t.length === 2 && isIndexDirection(t[1]);
     }
     function constructIndexDescriptionMap(indexSpec) {
-      const key = /* @__PURE__ */ new Map();
+      const key2 = /* @__PURE__ */ new Map();
       const indexSpecs = !Array.isArray(indexSpec) || isSingleIndexTuple(indexSpec) ? [indexSpec] : indexSpec;
       for (const spec of indexSpecs) {
         if (typeof spec === "string") {
-          key.set(spec, 1);
+          key2.set(spec, 1);
         } else if (Array.isArray(spec)) {
-          key.set(spec[0], spec[1] ?? 1);
+          key2.set(spec[0], spec[1] ?? 1);
         } else if (spec instanceof Map) {
           for (const [property, value] of spec) {
-            key.set(property, value);
+            key2.set(property, value);
           }
         } else if ((0, utils_1.isObject)(spec)) {
           for (const [property, value] of Object.entries(spec)) {
-            key.set(property, value);
+            key2.set(property, value);
           }
         }
       }
-      return key;
+      return key2;
     }
     function resolveIndexDescription(description) {
       const validProvidedOptions = Object.entries(description).filter(([optionName]) => VALID_INDEX_OPTIONS.has(optionName));
@@ -45982,13 +45982,13 @@ var require_indexes = __commonJS({
         this.options.collation = void 0;
         this.collectionName = collectionName;
         this.indexes = indexes.map((userIndex) => {
-          const key = userIndex.key instanceof Map ? userIndex.key : new Map(Object.entries(userIndex.key));
-          const name = userIndex.name ?? Array.from(key).flat().join("_");
+          const key2 = userIndex.key instanceof Map ? userIndex.key : new Map(Object.entries(userIndex.key));
+          const name = userIndex.name ?? Array.from(key2).flat().join("_");
           const validIndexOptions = resolveIndexDescription(userIndex);
           return {
             ...validIndexOptions,
             name,
-            key
+            key: key2
           };
         });
         this.ns = parent.s.namespace;
@@ -45997,8 +45997,8 @@ var require_indexes = __commonJS({
         return new _CreateIndexesOperation(parent, collectionName, indexes, options);
       }
       static fromIndexSpecification(parent, collectionName, indexSpec, options = {}) {
-        const key = constructIndexDescriptionMap(indexSpec);
-        const description = { ...options, key };
+        const key2 = constructIndexDescriptionMap(indexSpec);
+        const description = { ...options, key: key2 };
         return new _CreateIndexesOperation(parent, collectionName, [description], options);
       }
       get commandName() {
@@ -48107,8 +48107,8 @@ var require_scram = __commonJS({
     function H(method, text) {
       return crypto.createHash(method).update(text).digest();
     }
-    function HMAC(method, key, text) {
-      return crypto.createHmac(method, key).update(text).digest();
+    function HMAC(method, key2, text) {
+      return crypto.createHmac(method, key2).update(text).digest();
     }
     var _hiCache = {};
     var _hiCacheCount = 0;
@@ -48121,15 +48121,15 @@ var require_scram = __commonJS({
       sha1: 20
     };
     function HI(data, salt, iterations, cryptoMethod) {
-      const key = [data, salt.toString("base64"), iterations].join("_");
-      if (_hiCache[key] != null) {
-        return _hiCache[key];
+      const key2 = [data, salt.toString("base64"), iterations].join("_");
+      if (_hiCache[key2] != null) {
+        return _hiCache[key2];
       }
       const saltedData = crypto.pbkdf2Sync(data, salt, iterations, hiLengthMap[cryptoMethod], cryptoMethod);
       if (_hiCacheCount >= 200) {
         _hiCachePurge();
       }
-      _hiCache[key] = saltedData;
+      _hiCache[key2] = saltedData;
       _hiCacheCount += 1;
       return saltedData;
     }
@@ -49073,10 +49073,10 @@ var require_srv_polling = __commonJS({
           return;
         }
         const finalAddresses = [];
-        for (const record of srvRecords) {
+        for (const record2 of srvRecords) {
           try {
-            (0, utils_1.checkParentDomainMatch)(record.name, this.srvHost);
-            finalAddresses.push(record);
+            (0, utils_1.checkParentDomainMatch)(record2.name, this.srvHost);
+            finalAddresses.push(record2);
           } catch (error) {
             (0, utils_1.squashError)(error);
           }
@@ -51877,12 +51877,12 @@ var require_distinct = __commonJS({
        * @param query - The query for filtering the set of documents to which we apply the distinct filter.
        * @param options - Optional settings. See Collection.prototype.distinct for a list of options.
        */
-      constructor(collection, key, query, options) {
+      constructor(collection, key2, query, options) {
         super(collection, options);
         this.SERVER_COMMAND_RESPONSE_TYPE = responses_1.MongoDBResponse;
         this.options = options ?? {};
         this.collection = collection;
-        this.key = key;
+        this.key = key2;
         this.query = query;
       }
       get commandName() {
@@ -52718,8 +52718,8 @@ var require_collection = __commonJS({
         await cursor.close();
         return doc?.n ?? 0;
       }
-      async distinct(key, filter = {}, options = {}) {
-        return await (0, execute_operation_1.executeOperation)(this.client, new distinct_1.DistinctOperation(this, key, filter, (0, utils_1.resolveOptions)(this, options)));
+      async distinct(key2, filter = {}, options = {}) {
+        return await (0, execute_operation_1.executeOperation)(this.client, new distinct_1.DistinctOperation(this, key2, filter, (0, utils_1.resolveOptions)(this, options)));
       }
       async indexes(options) {
         const indexes = await this.listIndexes(options).toArray();
@@ -52727,7 +52727,7 @@ var require_collection = __commonJS({
         if (full) {
           return indexes;
         }
-        const object = Object.fromEntries(indexes.map(({ name, key }) => [name, Object.entries(key)]));
+        const object = Object.fromEntries(indexes.map(({ name, key: key2 }) => [name, Object.entries(key2)]));
         return object;
       }
       async findOneAndDelete(filter, options) {
@@ -52977,8 +52977,8 @@ var require_change_stream_cursor = __commonJS({
         const options = {
           ...this.changeStreamCursorOptions
         };
-        for (const key of ["resumeAfter", "startAfter", "startAtOperationTime"]) {
-          delete options[key];
+        for (const key2 of ["resumeAfter", "startAfter", "startAtOperationTime"]) {
+          delete options[key2];
         }
         if (this.resumeToken != null) {
           if (this.changeStreamCursorOptions.startAfter && !this.hasReceived) {
@@ -54656,7 +54656,8 @@ var import_express = __toESM(require_express2(), 1);
 
 // server/src/db.ts
 var import_mongodb = __toESM(require_lib5(), 1);
-var MONGO_URI = process.env.MONGODB_URI ?? process.env.MONGO_URI ?? "mongodb://localhost:27017";
+var RAW_URI = process.env.MONGODB_URI ?? process.env.MONGO_URI ?? "";
+var MONGO_URI = RAW_URI.trim() || "mongodb://localhost:27017";
 var DB_NAME = process.env.MONGODB_DB ?? "zizz";
 var _client = null;
 var _db = null;
@@ -54680,9 +54681,9 @@ var InMemoryCollection = class {
     return null;
   }
   async findOne(query) {
-    const key = this.getKey(query);
-    if (key && this.map.has(key)) {
-      return this.map.get(key) ?? null;
+    const key2 = this.getKey(query);
+    if (key2 && this.map.has(key2)) {
+      return this.map.get(key2) ?? null;
     }
     const res = this.filter(query);
     return res[0] ?? null;
@@ -54717,8 +54718,8 @@ var InMemoryCollection = class {
     if (!clone._id) {
       clone._id = new import_mongodb.ObjectId();
     }
-    const key = this.getKey(clone);
-    if (key) this.map.set(key, clone);
+    const key2 = this.getKey(clone);
+    if (key2) this.map.set(key2, clone);
     this.docs.push(clone);
     return { insertedId: clone._id };
   }
@@ -54732,8 +54733,8 @@ var InMemoryCollection = class {
     let doc = await this.findOne(query);
     if (!doc && options.upsert) {
       doc = { ...query, _id: new import_mongodb.ObjectId() };
-      const key = this.getKey(doc);
-      if (key) this.map.set(key, doc);
+      const key2 = this.getKey(doc);
+      if (key2) this.map.set(key2, doc);
       this.docs.push(doc);
     }
     if (!doc) return { value: null };
@@ -54750,17 +54751,17 @@ var InMemoryCollection = class {
     return { value: doc };
   }
   async replaceOne(query, replacement, options = {}) {
-    const key = this.getKey(query);
-    const existing = key ? this.map.get(key) : this.docs.find((d) => this.matches(d, query));
+    const key2 = this.getKey(query);
+    const existing = key2 ? this.map.get(key2) : this.docs.find((d) => this.matches(d, query));
     const toInsert = { ...replacement };
     if (existing) {
       toInsert._id = existing._id;
       const idx = this.docs.indexOf(existing);
       if (idx >= 0) this.docs[idx] = toInsert;
-      if (key) this.map.set(key, toInsert);
+      if (key2) this.map.set(key2, toInsert);
     } else if (options.upsert) {
       if (!toInsert._id) toInsert._id = new import_mongodb.ObjectId();
-      if (key) this.map.set(key, toInsert);
+      if (key2) this.map.set(key2, toInsert);
       this.docs.push(toInsert);
     }
   }
@@ -54768,8 +54769,8 @@ var InMemoryCollection = class {
     for (const op of ops) {
       if (op.updateOne) {
         const { filter, update, upsert } = op.updateOne;
-        const key = this.getKey(filter);
-        let doc = key ? this.map.get(key) : this.docs.find((d) => this.matches(d, filter));
+        const key2 = this.getKey(filter);
+        let doc = key2 ? this.map.get(key2) : this.docs.find((d) => this.matches(d, filter));
         if (!doc && upsert) {
           doc = { ...filter, _id: new import_mongodb.ObjectId() };
           if (update.$setOnInsert) {
@@ -54777,7 +54778,7 @@ var InMemoryCollection = class {
               doc[k] = v;
             }
           }
-          if (key) this.map.set(key, doc);
+          if (key2) this.map.set(key2, doc);
           this.docs.push(doc);
         } else if (doc) {
           if (update.$set) {
@@ -54822,22 +54823,172 @@ var memTrades = new InMemoryCollection();
 var memWeeklyUsage = new InMemoryCollection();
 var memCandles = new InMemoryCollection();
 var memSieveScrapes = new InMemoryCollection();
+var _resolved = false;
+var _connecting = null;
+var SERVERLESS = Boolean(process.env.VERCEL ?? process.env.AWS_LAMBDA_FUNCTION_NAME);
+var REQUIRE_MONGO = process.env.ZIZZ_REQUIRE_MONGO === "1" || process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+function usingMemoryStore() {
+  return _resolved && _db === null;
+}
+var _lastError = null;
+var _lastHint = null;
+function dbStatus() {
+  if (_db) return { store: "mongodb", database: DB_NAME, durable: true, host: uriHost(MONGO_URI) };
+  return {
+    store: "memory",
+    database: null,
+    durable: false,
+    host: uriHost(MONGO_URI),
+    // Diagnosing a deploy through the logs alone is slow; the health endpoint is reachable.
+    ..._lastError ? { error: _lastError } : {},
+    ..._lastHint ? { hint: _lastHint } : {}
+  };
+}
+function uriHost(uri) {
+  const m = /^mongodb(?:\+srv)?:\/\/(?:[^@]*@)?([^/?]+)/.exec(uri);
+  return m ? m[1] : "unknown";
+}
+function describeUriProblem(uri = MONGO_URI, raw = RAW_URI) {
+  const isLocal = /^mongodb:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(uri);
+  if (!raw.trim()) {
+    return REQUIRE_MONGO ? "MONGODB_URI is not set. Set it to your Atlas connection string (Atlas \u2192 Connect \u2192 Drivers). Refusing to fall back to localhost here." : null;
+  }
+  if (!/^mongodb(\+srv)?:\/\//.test(uri)) {
+    return `MONGODB_URI must start with "mongodb+srv://" (Atlas) or "mongodb://" (self-hosted). Got "${uri.slice(0, 24)}\u2026".`;
+  }
+  if (REQUIRE_MONGO && isLocal) {
+    return "MONGODB_URI points at localhost, which does not exist on a serverless host. Set it to your Atlas connection string.";
+  }
+  if (/<[^>]*(password|db_password|PASSWORD)[^>]*>/.test(uri)) {
+    return 'MONGODB_URI still contains the placeholder "<db_password>" from the Atlas Connect dialog. Replace it with the real password for the database user (percent-encode any of : / ? # [ ] @ it contains).';
+  }
+  if (uri.startsWith("mongodb+srv://")) {
+    const hostPart = uri.slice("mongodb+srv://".length).split("@").pop()?.split(/[/?]/)[0] ?? "";
+    if (hostPart.includes(":")) {
+      return `A "mongodb+srv://" URI must not include a port \u2014 the SRV record supplies them. Remove ":${hostPart.split(":")[1]}" from the host.`;
+    }
+    if (hostPart.split(".").length < 3) {
+      return `"${hostPart}" does not look like an Atlas hostname (expected something like cluster0.xxxxx.mongodb.net).`;
+    }
+  }
+  const authority = uri.replace(/^mongodb(?:\+srv)?:\/\//, "").split(/[/?#]/)[0];
+  if ((authority.match(/@/g) ?? []).length > 1) {
+    return 'The password in MONGODB_URI contains an unencoded "@", so everything after it is being read as the hostname. Percent-encode it: @ \u2192 %40.';
+  }
+  const credsMatch = /^mongodb(?:\+srv)?:\/\/([^@]*)@/.exec(uri);
+  if (credsMatch) {
+    const creds = credsMatch[1];
+    const sep = creds.indexOf(":");
+    if (sep === -1) {
+      return "MONGODB_URI has a username but no password. Expected mongodb+srv://user:password@host/.";
+    }
+    const password = creds.slice(sep + 1);
+    if (!password) {
+      return "MONGODB_URI has an empty password. Set the database user's real password.";
+    }
+    const offenders = [...new Set(password.match(/[/?#[\]@]/g) ?? [])];
+    if (offenders.length) {
+      const encoded = offenders.map((c) => `${c} \u2192 ${encodeURIComponent(c)}`).join(", ");
+      return `The password in MONGODB_URI contains ${offenders.join(" ")} unencoded, which breaks URI parsing. Percent-encode it: ${encoded}.`;
+    }
+  } else if (!isLocal) {
+    return "MONGODB_URI has no credentials. Atlas requires them: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/.";
+  }
+  return null;
+}
 async function connectDB() {
   if (_db) return _db;
-  try {
-    _client = new import_mongodb.MongoClient(MONGO_URI, {
-      serverSelectionTimeoutMS: 2e3,
-      connectTimeoutMS: 2e3
-    });
-    await _client.connect();
-    _db = _client.db(DB_NAME);
-    await ensureIndexes(_db);
-    console.log(`[db] Connected to MongoDB: ${DB_NAME}`);
-    return _db;
-  } catch (err) {
-    console.log(`[db] MongoDB unavailable (${err.message}). Using zero-config in-memory store.`);
-    _db = null;
-    return null;
+  if (_connecting) return _connecting;
+  _connecting = (async () => {
+    try {
+      const problem = describeUriProblem();
+      if (problem) throw new Error(problem);
+      _client = new import_mongodb.MongoClient(MONGO_URI, {
+        // Atlas on a cold serverless instance has to resolve SRV, complete a TLS
+        // handshake and discover the replica set. 5s routinely was not enough, and the
+        // timeout looked identical to a blocked IP.
+        serverSelectionTimeoutMS: 15e3,
+        connectTimeoutMS: 15e3,
+        // One short-lived instance does not need a wide pool, and a large one exhausts
+        // the cluster's connection limit once a few instances are warm.
+        maxPoolSize: SERVERLESS ? 5 : 20,
+        minPoolSize: 0,
+        maxIdleTimeMS: 6e4,
+        retryWrites: true,
+        appName: "zizz"
+      });
+      await _client.connect();
+      await _client.db(DB_NAME).command({ ping: 1 });
+      _db = _client.db(DB_NAME);
+      await ensureIndexes(_db);
+      _resolved = true;
+      _lastError = null;
+      _lastHint = null;
+      console.log(`[db] Connected to MongoDB: ${DB_NAME}`);
+      return _db;
+    } catch (err) {
+      try {
+        await _client?.close();
+      } catch {
+      }
+      _client = null;
+      _db = null;
+      _resolved = true;
+      const hint = explainConnectionError(err);
+      _lastError = err?.message ?? String(err);
+      _lastHint = hint;
+      if (REQUIRE_MONGO) {
+        console.error(
+          `[db] FATAL: MongoDB is required here but unreachable at ${redactUri(MONGO_URI)}
+[db] ${err.message}
+[db] ${hint}
+[db] Refusing to start on a non-durable store.`
+        );
+        throw new Error(`mongodb_unavailable: ${err.message}`);
+      }
+      console.warn(`[db] ${hint}`);
+      console.warn(
+        `[db] ================================================================
+[db] WARNING: MongoDB unreachable at ${redactUri(MONGO_URI)}.
+[db] ${err.message}
+[db] Running on an IN-MEMORY store: accounts, wallets and trades are
+[db] DISCARDED when this process stops. Start MongoDB to keep them.
+[db] ================================================================`
+      );
+      return null;
+    } finally {
+      _connecting = null;
+    }
+  })();
+  return _connecting;
+}
+function redactUri(uri) {
+  return uri.replace(/\/\/([^:/?#]+):([^@]+)@/, "//$1:***@");
+}
+function explainConnectionError(err) {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/MONGODB_URI/.test(msg)) {
+    return "Correct MONGODB_URI where it is configured \u2014 for Vercel that is Settings \u2192 Environment Variables \u2014 then redeploy. Check it first with `npm run check:mongo`.";
+  }
+  if (/bad auth|Authentication failed|AtlasError.*auth/i.test(msg)) {
+    return "Atlas rejected the credentials. Check the database user's name and password under Atlas \u2192 Database Access, and that the password in MONGODB_URI is percent-encoded. Note a database user is not your Atlas login.";
+  }
+  if (/ENOTFOUND|querySrv|EAI_AGAIN|ENODATA/i.test(msg)) {
+    return "The cluster hostname did not resolve. Check it against Atlas \u2192 Connect, and that this host can make outbound DNS SRV queries on port 27017.";
+  }
+  if (/not authorized/i.test(msg)) {
+    return `The user authenticated but lacks access to "${DB_NAME}". Grant it readWrite under Atlas \u2192 Database Access.`;
+  }
+  if (/timed out|ETIMEDOUT|ECONNREFUSED|server selection/i.test(msg)) {
+    return "Reached no server before the timeout. Usually one of: this host's IP is not in Atlas \u2192 Network Access, the cluster is paused, or egress on port 27017 is blocked. Serverless platforms have no fixed IP, so Network Access needs 0.0.0.0/0 for them.";
+  }
+  return "Verify MONGODB_URI, the Atlas Network Access list and that the cluster is running.";
+}
+function memoryStoreAllowed() {
+  if (REQUIRE_MONGO) {
+    throw new Error(
+      "mongodb_unavailable: refusing to serve a request from the non-durable in-memory store. MongoDB is required here and is not connected."
+    );
   }
 }
 async function ensureIndexes(db2) {
@@ -54853,11 +55004,16 @@ async function ensureIndexes(db2) {
   } catch {
   }
 }
-var users = () => _db ? _db.collection("users") : memUsers;
-var wallets = () => _db ? _db.collection("wallets") : memWallets;
-var trades = () => _db ? _db.collection("trades") : memTrades;
-var weeklyUsage = () => _db ? _db.collection("weekly_usage") : memWeeklyUsage;
-var candles = () => _db ? _db.collection("fx_candles") : memCandles;
+function pick(name, mem) {
+  if (_db) return _db.collection(name);
+  memoryStoreAllowed();
+  return mem;
+}
+var users = () => pick("users", memUsers);
+var wallets = () => pick("wallets", memWallets);
+var trades = () => pick("trades", memTrades);
+var weeklyUsage = () => pick("weekly_usage", memWeeklyUsage);
+var candles = () => pick("fx_candles", memCandles);
 var db = {
   prepare: (_sql) => new SieveShimStatement(),
   exec: async (_sql) => {
@@ -54877,21 +55033,38 @@ var SieveShimStatement = class {
 
 // server/src/auth.ts
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdirSync } from "node:fs";
 var import_mongodb2 = __toESM(require_lib5(), 1);
 var here = dirname(fileURLToPath(import.meta.url));
 var dataDir = process.env.ZIZZ_DATA_DIR ?? join(here, "..", "data");
-mkdirSync(dataDir, { recursive: true });
 var secretFile = join(dataDir, "jwt.secret");
+var SERVERLESS2 = Boolean(process.env.VERCEL ?? process.env.AWS_LAMBDA_FUNCTION_NAME);
 function loadSecret() {
-  if (process.env.ZIZZ_JWT_SECRET) return process.env.ZIZZ_JWT_SECRET;
-  if (existsSync(secretFile)) return readFileSync(secretFile, "utf8").trim();
-  const secret = randomBytes(48).toString("hex");
-  writeFileSync(secretFile, secret, { mode: 384 });
-  return secret;
+  const fromEnv = process.env.ZIZZ_JWT_SECRET?.trim();
+  if (fromEnv) return fromEnv;
+  if (SERVERLESS2) {
+    throw new Error(
+      "ZIZZ_JWT_SECRET is required on a serverless deployment. Generate one with `openssl rand -hex 48` and set it as an environment variable. Without it every instance would sign tokens with a different key and logins would not survive a request."
+    );
+  }
+  try {
+    if (existsSync(secretFile)) {
+      const saved = readFileSync(secretFile, "utf8").trim();
+      if (saved) return saved;
+    }
+    const secret = randomBytes(48).toString("hex");
+    mkdirSync(dataDir, { recursive: true });
+    writeFileSync(secretFile, secret, { mode: 384 });
+    return secret;
+  } catch (err) {
+    console.warn(
+      `[auth] Could not persist a signing key to ${secretFile}: ${err instanceof Error ? err.message : err}
+[auth] Using a key for this process only. Sessions end when it stops. Set ZIZZ_JWT_SECRET to make them persist.`
+    );
+    return randomBytes(48).toString("hex");
+  }
 }
 var SECRET = loadSecret();
 var TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1e3;
@@ -54957,52 +55130,309 @@ async function requireAuth(req, res, next) {
   next();
 }
 
+// server/src/currencies.ts
+var DZD_PER_USD_PARALLEL = 228;
+var RATES_AS_OF = "2026-10-01";
+var ROWS = [
+  /* ── Reference & hard currencies ─────────────────────────────────── */
+  ["USD", "US Dollar", "$", 2, 1],
+  ["EUR", "Euro", "\u20AC", 2, 0.928717],
+  ["GBP", "Pound Sterling", "\xA3", 2, 0.786207],
+  ["CHF", "Swiss Franc", "CHF", 2, 0.868571],
+  ["JPY", "Japanese Yen", "\xA5", 0, 150],
+  ["CAD", "Canadian Dollar", "CA$", 2, 1.355529],
+  ["AUD", "Australian Dollar", "A$", 2, 1.540541],
+  ["NZD", "New Zealand Dollar", "NZ$", 2, 1.688889],
+  ["SGD", "Singapore Dollar", "S$", 2, 1.325581],
+  ["HKD", "Hong Kong Dollar", "HK$", 2, 7.79],
+  ["SEK", "Swedish Krona", "kr", 2, 10.555556],
+  ["NOK", "Norwegian Krone", "kr", 2, 10.754717],
+  ["DKK", "Danish Krone", "kr", 2, 6.930091],
+  ["ISK", "Icelandic Krona", "kr", 0, 138],
+  /* ── Algeria & the Maghreb ───────────────────────────────────────── */
+  ["DZD", "Algerian Dinar", "DA", 2, DZD_PER_USD_PARALLEL, 134.5],
+  ["MAD", "Moroccan Dirham", "MAD", 2, 10],
+  ["TND", "Tunisian Dinar", "DT", 3, 3.102041],
+  ["LYD", "Libyan Dinar", "LD", 3, 6.9, 4.85],
+  ["EGP", "Egyptian Pound", "E\xA3", 2, 48.51064],
+  ["MRU", "Mauritanian Ouguiya", "UM", 2, 39.8],
+  /* ── Gulf & Middle East ──────────────────────────────────────────── */
+  ["AED", "UAE Dirham", "AED", 2, 3.671498],
+  ["SAR", "Saudi Riyal", "SAR", 2, 3.75],
+  ["QAR", "Qatari Riyal", "QAR", 2, 3.648],
+  ["KWD", "Kuwaiti Dinar", "KD", 3, 0.307278],
+  ["BHD", "Bahraini Dinar", "BD", 3, 0.37686],
+  ["OMR", "Omani Rial", "OMR", 3, 0.385135],
+  ["JOD", "Jordanian Dinar", "JD", 3, 0.71028],
+  ["LBP", "Lebanese Pound", "L\xA3", 2, 89500, 1507.5],
+  ["SYP", "Syrian Pound", "S\xA3", 2, 14500, 13e3],
+  ["IQD", "Iraqi Dinar", "IQD", 3, 1480, 1310],
+  ["IRR", "Iranian Rial", "IRR", 2, 105e4, 42e3],
+  ["YER", "Yemeni Rial", "YER", 2, 2e3, 530],
+  ["TRY", "Turkish Lira", "TL", 2, 34.285714],
+  /* ── Europe (non-euro) ───────────────────────────────────────────── */
+  ["PLN", "Polish Zloty", "z\u0142", 2, 3.965217],
+  ["CZK", "Czech Koruna", "K\u010D", 2, 23.6],
+  ["HUF", "Hungarian Forint", "Ft", 0, 385],
+  ["RON", "Romanian Leu", "lei", 2, 4.62],
+  ["BGN", "Bulgarian Lev", "lv", 2, 1.8169],
+  ["RSD", "Serbian Dinar", "RSD", 2, 108.9],
+  ["MKD", "Macedonian Denar", "den", 2, 57.2],
+  ["BAM", "Bosnia-Herzegovina Mark", "KM", 2, 1.8169],
+  ["ALL", "Albanian Lek", "L", 2, 92],
+  ["MDL", "Moldovan Leu", "L", 2, 18.2],
+  ["UAH", "Ukrainian Hryvnia", "\u20B4", 2, 41.5],
+  ["RUB", "Russian Ruble", "\u20BD", 2, 98],
+  ["BYN", "Belarusian Ruble", "Br", 2, 3.4, 3.27],
+  ["GEL", "Georgian Lari", "\u20BE", 2, 2.73],
+  ["AMD", "Armenian Dram", "\u058F", 2, 388],
+  ["AZN", "Azerbaijani Manat", "\u20BC", 2, 1.7],
+  /* ── Sub-Saharan Africa ──────────────────────────────────────────── */
+  ["NGN", "Nigerian Naira", "\u20A6", 2, 1620, 1550],
+  ["GHS", "Ghanaian Cedi", "GH\u20B5", 2, 15.5],
+  ["XOF", "West African CFA Franc", "CFA", 0, 609.2],
+  ["XAF", "Central African CFA Franc", "FCFA", 0, 609.2],
+  ["GMD", "Gambian Dalasi", "D", 2, 71],
+  ["GNF", "Guinean Franc", "FG", 0, 8600],
+  ["SLE", "Sierra Leonean Leone", "Le", 2, 22.8],
+  ["LRD", "Liberian Dollar", "L$", 2, 195],
+  ["CVE", "Cape Verdean Escudo", "$", 2, 102.4],
+  ["STN", "Sao Tome Dobra", "Db", 2, 22.7],
+  ["KES", "Kenyan Shilling", "KSh", 2, 129],
+  ["UGX", "Ugandan Shilling", "USh", 0, 3680],
+  ["TZS", "Tanzanian Shilling", "TSh", 0, 2700],
+  ["RWF", "Rwandan Franc", "FRw", 0, 1375],
+  ["BIF", "Burundian Franc", "FBu", 0, 2950],
+  ["ETB", "Ethiopian Birr", "Br", 2, 160, 127],
+  ["ERN", "Eritrean Nakfa", "Nfk", 2, 15],
+  ["DJF", "Djiboutian Franc", "Fdj", 0, 177.7],
+  ["SOS", "Somali Shilling", "Sh", 2, 571],
+  ["SDG", "Sudanese Pound", "SDG", 2, 2600, 601],
+  ["SSP", "South Sudanese Pound", "SSP", 2, 4500, 1600],
+  ["CDF", "Congolese Franc", "FC", 2, 2870],
+  ["AOA", "Angolan Kwanza", "Kz", 2, 925],
+  ["MZN", "Mozambican Metical", "MT", 2, 63.9],
+  ["ZMW", "Zambian Kwacha", "ZK", 2, 27.5],
+  ["MWK", "Malawian Kwacha", "MK", 2, 3e3, 1751],
+  ["ZWG", "Zimbabwe Gold", "ZiG", 2, 40, 26],
+  ["ZAR", "South African Rand", "R", 2, 17.8125],
+  ["BWP", "Botswanan Pula", "P", 2, 13.7],
+  ["NAD", "Namibian Dollar", "N$", 2, 17.8125],
+  ["SZL", "Swazi Lilangeni", "E", 2, 17.8125],
+  ["LSL", "Lesotho Loti", "L", 2, 17.8125],
+  ["MUR", "Mauritian Rupee", "\u20A8", 2, 46.5],
+  ["SCR", "Seychellois Rupee", "\u20A8", 2, 14.3],
+  ["MGA", "Malagasy Ariary", "Ar", 2, 4680],
+  ["KMF", "Comorian Franc", "CF", 0, 457],
+  /* ── Asia ────────────────────────────────────────────────────────── */
+  ["CNY", "Chinese Yuan", "\xA5", 2, 7.238095],
+  ["TWD", "New Taiwan Dollar", "NT$", 2, 32.6],
+  ["KRW", "South Korean Won", "\u20A9", 0, 1381.818],
+  ["MOP", "Macanese Pataca", "MOP$", 2, 8.03],
+  ["INR", "Indian Rupee", "\u20B9", 2, 86.037736],
+  ["PKR", "Pakistani Rupee", "\u20A8", 2, 278],
+  ["BDT", "Bangladeshi Taka", "\u09F3", 2, 122],
+  ["LKR", "Sri Lankan Rupee", "\u20A8", 2, 295],
+  ["NPR", "Nepalese Rupee", "\u20A8", 2, 137.66],
+  ["MVR", "Maldivian Rufiyaa", "Rf", 2, 15.4],
+  ["AFN", "Afghan Afghani", "\u060B", 2, 70],
+  ["MYR", "Malaysian Ringgit", "RM", 2, 4.384615],
+  ["THB", "Thai Baht", "\u0E3F", 2, 34.3],
+  ["IDR", "Indonesian Rupiah", "Rp", 0, 16200],
+  ["PHP", "Philippine Peso", "\u20B1", 2, 58.2],
+  ["VND", "Vietnamese Dong", "\u20AB", 0, 25400],
+  ["LAK", "Lao Kip", "\u20AD", 2, 21900],
+  ["KHR", "Cambodian Riel", "\u17DB", 2, 4060],
+  ["MMK", "Myanmar Kyat", "K", 2, 4500, 2100],
+  ["BND", "Brunei Dollar", "B$", 2, 1.325581],
+  ["MNT", "Mongolian Tugrik", "\u20AE", 2, 3430],
+  ["KZT", "Kazakhstani Tenge", "\u20B8", 2, 520],
+  ["UZS", "Uzbekistani Som", "so\u02BCm", 2, 12900],
+  ["TJS", "Tajikistani Somoni", "SM", 2, 10.9],
+  ["KGS", "Kyrgystani Som", "\u043B\u0432", 2, 87],
+  ["TMT", "Turkmenistani Manat", "m", 2, 19.5, 3.5],
+  /* ── Oceania ─────────────────────────────────────────────────────── */
+  ["PGK", "Papua New Guinean Kina", "K", 2, 4.02],
+  ["FJD", "Fijian Dollar", "FJ$", 2, 2.27],
+  ["SBD", "Solomon Islands Dollar", "SI$", 2, 8.4],
+  ["VUV", "Vanuatu Vatu", "VT", 0, 119],
+  ["WST", "Samoan Tala", "WS$", 2, 2.78],
+  ["TOP", "Tongan Paanga", "T$", 2, 2.39],
+  /* ── Americas ────────────────────────────────────────────────────── */
+  ["MXN", "Mexican Peso", "Mex$", 2, 20.357143],
+  ["BRL", "Brazilian Real", "R$", 2, 5.922078],
+  ["ARS", "Argentine Peso", "AR$", 2, 1250, 1050],
+  ["CLP", "Chilean Peso", "CL$", 0, 975],
+  ["COP", "Colombian Peso", "CO$", 2, 4300],
+  ["PEN", "Peruvian Sol", "S/", 2, 3.77],
+  ["UYU", "Uruguayan Peso", "$U", 2, 42.5],
+  ["PYG", "Paraguayan Guarani", "\u20B2", 0, 7850],
+  ["BOB", "Bolivian Boliviano", "Bs", 2, 11.5, 6.91],
+  ["VES", "Venezuelan Bolivar", "Bs.", 2, 55, 48],
+  ["GYD", "Guyanaese Dollar", "G$", 2, 209],
+  ["SRD", "Surinamese Dollar", "SR$", 2, 35.5],
+  ["GTQ", "Guatemalan Quetzal", "Q", 2, 7.72],
+  ["HNL", "Honduran Lempira", "L", 2, 25.4],
+  ["NIO", "Nicaraguan Cordoba", "C$", 2, 36.8],
+  ["CRC", "Costa Rican Colon", "\u20A1", 2, 510],
+  ["PAB", "Panamanian Balboa", "B/.", 2, 1],
+  ["DOP", "Dominican Peso", "RD$", 2, 61],
+  ["CUP", "Cuban Peso", "$MN", 2, 320, 24],
+  ["HTG", "Haitian Gourde", "G", 2, 131],
+  ["JMD", "Jamaican Dollar", "J$", 2, 157],
+  ["TTD", "Trinidad & Tobago Dollar", "TT$", 2, 6.78],
+  ["BBD", "Barbadian Dollar", "Bds$", 2, 2],
+  ["BSD", "Bahamian Dollar", "B$", 2, 1],
+  ["BZD", "Belize Dollar", "BZ$", 2, 2],
+  ["XCD", "East Caribbean Dollar", "EC$", 2, 2.7],
+  ["AWG", "Aruban Florin", "Afl.", 2, 1.79],
+  ["ANG", "Netherlands Antillean Guilder", "NAf.", 2, 1.79],
+  ["KYD", "Cayman Islands Dollar", "CI$", 2, 0.833],
+  ["BMD", "Bermudian Dollar", "BD$", 2, 1]
+];
+var CURRENCY_TABLE = Object.fromEntries(
+  ROWS.map(([code, name, symbol, decimals, unitsPerUsd, officialUnitsPerUsd]) => [
+    code,
+    {
+      code,
+      name,
+      symbol,
+      decimals,
+      unitsPerUsd,
+      parallel: officialUnitsPerUsd !== void 0,
+      ...officialUnitsPerUsd !== void 0 ? { officialUnitsPerUsd } : {}
+    }
+  ])
+);
+var CURRENCY_CODES = ROWS.map((r) => r[0]);
+var MAJOR_CURRENCIES = [
+  "EUR",
+  "USD",
+  "GBP",
+  "CHF",
+  "KWD",
+  "BHD",
+  "OMR",
+  "JOD",
+  "CAD",
+  "AUD",
+  "SGD",
+  "JPY",
+  "AED",
+  "SAR",
+  "SEK",
+  "NOK",
+  "DKK",
+  "DZD"
+];
+var CHART_PAIRS = [
+  { base: "EUR", quote: "DZD" },
+  { base: "USD", quote: "DZD" },
+  { base: "GBP", quote: "DZD" },
+  { base: "CHF", quote: "DZD" },
+  { base: "CAD", quote: "DZD" },
+  { base: "AED", quote: "DZD" },
+  { base: "SAR", quote: "DZD" },
+  { base: "KWD", quote: "DZD" },
+  { base: "TRY", quote: "DZD" },
+  { base: "MAD", quote: "DZD" },
+  { base: "TND", quote: "DZD" },
+  { base: "EGP", quote: "DZD" },
+  { base: "EUR", quote: "USD" },
+  { base: "GBP", quote: "USD" },
+  { base: "USD", quote: "CHF" },
+  { base: "USD", quote: "JPY" },
+  { base: "USD", quote: "TRY" },
+  { base: "EUR", quote: "GBP" }
+];
+function isCurrencyCode(v) {
+  return typeof v === "string" && v.toUpperCase() in CURRENCY_TABLE;
+}
+function currencyInfo(code) {
+  return CURRENCY_TABLE[code?.toUpperCase?.() ?? ""];
+}
+function usdPerUnit(code) {
+  const info = currencyInfo(code);
+  return info ? 1 / info.unitsPerUsd : 0;
+}
+function dzdRate(code) {
+  return usdPerUnit(code) * DZD_PER_USD_PARALLEL;
+}
+function parallelPremiumPct(code) {
+  const info = currencyInfo(code);
+  if (!info?.officialUnitsPerUsd) return null;
+  return (info.unitsPerUsd / info.officialUnitsPerUsd - 1) * 100;
+}
+function roundToCurrency(amount, code) {
+  const d = currencyInfo(code)?.decimals ?? 2;
+  const f = 10 ** d;
+  return Math.round(amount * f) / f;
+}
+
 // server/src/config.ts
 var PORT = Number(process.env.PORT ?? 4e3);
 var SIEVE_BASE_URL = (process.env.SIEVE_BASE_URL ?? "https://scrape.usesieve.com").replace(/\/+$/, "");
 var SIEVE_POLL_MIN_MS = 5e3;
 var SIEVE_POLL_MAX_MS = 3e4;
-var CURRENCIES = ["DZD", "EUR", "USD", "GBP", "CHF"];
-var CURRENCY_META = {
-  DZD: { code: "DZD", name: "Algerian Dinar", long: "Algerian Dinar", symbol: "DA", country: "\u{1F1E9}\u{1F1FF}", decimals: 2, rateDecimals: 4 },
-  EUR: { code: "EUR", name: "Euro", long: "Euro", symbol: "\u20AC", country: "\u{1F1EA}\u{1F1FA}", decimals: 2, rateDecimals: 5 },
-  USD: { code: "USD", name: "US Dollar", long: "US Dollar", symbol: "$", country: "\u{1F1FA}\u{1F1F8}", decimals: 2, rateDecimals: 5 },
-  GBP: { code: "GBP", name: "Pound Sterling", long: "Pound Sterling", symbol: "\xA3", country: "\u{1F1EC}\u{1F1E7}", decimals: 2, rateDecimals: 5 },
-  CHF: { code: "CHF", name: "Swiss Franc", long: "Swiss Franc", symbol: "Fr", country: "\u{1F1E8}\u{1F1ED}", decimals: 2, rateDecimals: 5 }
-};
-var CHART_PAIRS = [
-  { base: "EUR", quote: "USD" },
-  { base: "GBP", quote: "USD" },
-  { base: "USD", quote: "CHF" },
-  { base: "USD", quote: "DZD" },
-  { base: "EUR", quote: "DZD" },
-  { base: "GBP", quote: "DZD" },
-  { base: "CHF", quote: "DZD" }
-];
+var CURRENCIES = CURRENCY_CODES;
+var CURRENCY_META = Object.fromEntries(
+  CURRENCY_CODES.map((code) => {
+    const info = CURRENCY_TABLE[code];
+    return [code, {
+      ...info,
+      dzd: dzdRate(code),
+      premiumPct: parallelPremiumPct(code),
+      // Cheap units need more digits in a rate than expensive ones.
+      rateDecimals: info.unitsPerUsd >= 1e3 ? 6 : info.unitsPerUsd >= 10 ? 4 : 4
+    }];
+  })
+);
 var TIMEFRAMES = ["1m", "1h", "1d"];
 var TF_MS = {
   "1m": 6e4,
   "1h": 36e5,
   "1d": 864e5
 };
-var WEEKLY_LIMIT_USD = 1e3;
+var WEEKLY_LIMIT_USD = 1e4;
 var STARTING_DZD = 1e5;
-var SPREAD = 15e-4;
+var SPREAD = 1e-3;
 var TICK_MS = 2e3;
-var ANCHOR_PRICES = {
-  USD: 1,
-  EUR: 1.1625,
-  // EUR/USD
-  GBP: 1.341,
-  // GBP/USD
-  CHF: 1.124,
-  // CHF in USD
-  DZD: 1 / 134.85
-  // ~134.85 DZD per USD
-};
-var VOL_MULT = { USD: 0, EUR: 1, GBP: 1.1, CHF: 0.8, DZD: 0.5 };
+var ANCHOR_PRICES = Object.fromEntries(
+  CURRENCY_CODES.map((code) => [code, usdPerUnit(code)])
+);
+var PEGGED_TO_USD_LIST = [
+  "AED",
+  "SAR",
+  "QAR",
+  "BHD",
+  "OMR",
+  "JOD",
+  "KWD",
+  "HKD",
+  "PAB",
+  "BSD",
+  "BMD",
+  "BBD",
+  "BZD",
+  "XCD",
+  "AWG",
+  "ANG",
+  "KYD",
+  "ERN",
+  "DJF"
+];
+var PEGGED_TO_USD = new Set(PEGGED_TO_USD_LIST);
+var VOL_MULT = Object.fromEntries(
+  CURRENCY_CODES.map((code) => {
+    const info = CURRENCY_TABLE[code];
+    if (code === "USD") return [code, 0.05];
+    if (info.parallel) return [code, 1.4];
+    if (PEGGED_TO_USD.has(code)) return [code, 0.08];
+    return [code, 0.7];
+  })
+);
 function isCurrency(v) {
-  return typeof v === "string" && CURRENCIES.includes(v);
+  return isCurrencyCode(v);
 }
 
 // server/src/market.ts
@@ -55016,83 +55446,102 @@ function gauss() {
   while (v === 0) v = Math.random();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
-var midRate = (from, to) => prices[from] / prices[to];
-var snapshotPrices = () => ({ ...prices });
-var LEGS = ["EUR", "GBP", "CHF", "DZD"];
-function bucketOf(ts, tf) {
-  return Math.floor(ts / TF_MS[tf]) * TF_MS[tf];
+var usdPrice = (cur) => prices[cur] ?? ANCHOR_PRICES[cur] ?? 0;
+function midRate(from, to) {
+  const a = usdPrice(from), b = usdPrice(to);
+  if (!a || !b) return 0;
+  return a / b;
 }
-async function recordLeg(base, price, ts) {
-  const coll = candles();
+var snapshotPrices = () => ({ ...prices });
+var DEEP_LEGS = /* @__PURE__ */ new Set([
+  ...MAJOR_CURRENCIES,
+  ...CHART_PAIRS.flatMap((p) => [p.base, p.quote])
+]);
+var DEEP_CAP = { "1m": 1440, "1h": 720, "1d": 730 };
+var SHALLOW_CAP = { "1m": 120, "1h": 168, "1d": 180 };
+var capFor = (cur, tf) => (DEEP_LEGS.has(cur) ? DEEP_CAP : SHALLOW_CAP)[tf];
+var store = /* @__PURE__ */ new Map();
+var dirty = /* @__PURE__ */ new Set();
+var key = (cur, tf) => `${cur}|${tf}`;
+var bucketOf = (ts, tf) => Math.floor(ts / TF_MS[tf]) * TF_MS[tf];
+function series(cur, tf) {
+  const k = key(cur, tf);
+  let s = store.get(k);
+  if (!s) {
+    s = [];
+    store.set(k, s);
+  }
+  return s;
+}
+function record(cur, price, ts) {
   for (const tf of TIMEFRAMES) {
+    const s = series(cur, tf);
     const bucket = bucketOf(ts, tf);
-    await coll.findOneAndUpdate(
-      { base, quote: "USD", tf, bucket },
-      {
-        $max: { high: price },
-        $min: { low: price },
-        $set: { close: price },
-        $inc: { ticks: 1 },
-        $setOnInsert: { open: price }
-      },
-      { upsert: true }
-    );
+    const last = s[s.length - 1];
+    if (last && last.time === bucket) {
+      last.high = Math.max(last.high, price);
+      last.low = Math.min(last.low, price);
+      last.close = price;
+      last.volume += 1;
+    } else {
+      s.push({ time: bucket, open: price, high: price, low: price, close: price, volume: 1 });
+      const cap = capFor(cur, tf);
+      if (s.length > cap) s.splice(0, s.length - cap);
+    }
+    dirty.add(`${cur}|${tf}|${bucket}`);
   }
 }
-async function legRows(base, tf, limit) {
-  return candles().find({ base, quote: "USD", tf }).sort({ bucket: -1 }).limit(limit).toArray();
-}
-async function pairCandles(base, quote, tf, limit) {
+function pairCandles(base, quote, tf, limit) {
   if (base === quote) return [];
-  const rowsA = base === "USD" ? [] : await legRows(base, tf, limit + 1);
-  const rowsB = quote === "USD" ? [] : await legRows(quote, tf, limit + 1);
-  const map = /* @__PURE__ */ new Map();
-  for (const r of rowsA) map.set(r.bucket, { ...map.get(r.bucket) ?? {}, a: r });
-  for (const r of rowsB) map.set(r.bucket, { ...map.get(r.bucket) ?? {}, b: r });
-  const buckets = [...map.keys()].sort((x, y) => x - y).slice(-limit);
-  const out = [];
-  for (const bucket of buckets) {
-    const { a, b } = map.get(bucket);
-    const av = a ?? { open: 1, high: 1, low: 1, close: 1, ticks: 1 };
-    const bv = b ?? { open: 1, high: 1, low: 1, close: 1, ticks: 1 };
-    out.push({
-      time: bucket,
+  const a = base === "USD" ? null : series(base, tf);
+  const b = quote === "USD" ? null : series(quote, tf);
+  if (!a && !b) return [];
+  const unit = { time: 0, open: 1, high: 1, low: 1, close: 1, volume: 1 };
+  const byBucket = /* @__PURE__ */ new Map();
+  for (const c of a ?? []) byBucket.set(c.time, { ...byBucket.get(c.time) ?? {}, a: c });
+  for (const c of b ?? []) byBucket.set(c.time, { ...byBucket.get(c.time) ?? {}, b: c });
+  const buckets = [...byBucket.keys()].sort((x, y) => x - y).slice(-limit);
+  return buckets.map((time) => {
+    const { a: av = unit, b: bv = unit } = byBucket.get(time);
+    return {
+      time,
       open: av.open / bv.open,
       close: av.close / bv.close,
       high: Math.max(av.open, av.high, av.close) / Math.min(bv.open, bv.low, bv.close),
       low: Math.min(av.open, av.low, av.close) / Math.max(bv.open, bv.high, bv.close),
-      volume: Math.min(av.ticks, bv.ticks)
-    });
-  }
-  return out;
+      volume: Math.min(av.volume, bv.volume)
+    };
+  });
 }
 var quoteCache = /* @__PURE__ */ new Map();
-var quoteCacheAt = 0;
-async function buildQuotes() {
-  const now = Date.now();
-  for (const p of CHART_PAIRS) {
-    const key = `${p.base}/${p.quote}`;
-    const hourly = await pairCandles(p.base, p.quote, "1h", 25);
-    const daily = await pairCandles(p.base, p.quote, "1d", 2);
-    const price = midRate(p.base, p.quote);
-    const ref = hourly.length >= 2 ? hourly[hourly.length - 2].close : price;
-    const change = ref === 0 ? 0 : (price / ref - 1) * 100;
-    const day = daily.length ? daily[daily.length - 1] : null;
-    quoteCache.set(key, {
-      pair: key,
-      base: p.base,
-      quote: p.quote,
-      price,
-      change24h: change,
-      dayHigh: day ? Math.max(day.high, price) : price,
-      dayLow: day ? Math.min(day.low, price) : price,
-      spark: hourly.slice(-24).map((c) => c.close).concat([price])
-    });
-  }
-  quoteCacheAt = now;
+function buildQuote(base, quote) {
+  const hourly = pairCandles(base, quote, "1h", 25);
+  const daily = pairCandles(base, quote, "1d", 2);
+  const price = midRate(base, quote);
+  const ref = hourly.length >= 2 ? hourly[hourly.length - 2].close : price;
+  const change24h = ref === 0 ? 0 : (price / ref - 1) * 100;
+  const day = daily.length ? daily[daily.length - 1] : null;
+  return {
+    pair: `${base}/${quote}`,
+    base,
+    quote,
+    price,
+    change24h,
+    dayHigh: day ? Math.max(day.high, price) : price,
+    dayLow: day ? Math.min(day.low, price) : price,
+    spark: hourly.slice(-24).map((c) => c.close).concat([price])
+  };
+}
+function refreshQuotes() {
+  for (const p of CHART_PAIRS) quoteCache.set(`${p.base}/${p.quote}`, buildQuote(p.base, p.quote));
 }
 function quotes() {
+  if (quoteCache.size === 0) refreshQuotes();
   return CHART_PAIRS.map((p) => quoteCache.get(`${p.base}/${p.quote}`)).filter(Boolean);
+}
+function quoteFor(base, quote) {
+  if (base === quote) return null;
+  return quoteCache.get(`${base}/${quote}`) ?? buildQuote(base, quote);
 }
 var clients = /* @__PURE__ */ new Set();
 function addClient(res) {
@@ -55115,74 +55564,125 @@ data: ${payload}
   }
 }
 var timer = null;
+var flushTimer = null;
+var ticks = 0;
 function tick() {
   const now = Date.now();
   for (const cur of CURRENCIES) {
     if (cur === "USD") continue;
     const p = prices[cur];
-    const z = gauss() * VOL_MULT[cur];
+    const z = gauss() * (VOL_MULT[cur] ?? 0.7);
     const revert = TICK_KAPPA * (Math.log(anchors[cur]) - Math.log(p));
     prices[cur] = p * Math.exp(TICK_VOL * z + revert);
-    recordLeg(cur, prices[cur], now).catch(() => {
-    });
+    record(cur, prices[cur], now);
   }
-  if (Date.now() - quoteCacheAt > 6e4) buildQuotes().catch(() => {
-  });
+  if (ticks++ % 10 === 0) refreshQuotes();
   broadcast();
 }
 function startMarket() {
   if (timer) return;
-  seedIfNeeded().then(() => buildQuotes());
-  timer = setInterval(tick, TICK_MS);
+  void hydrate().then(() => {
+    refreshQuotes();
+    timer = setInterval(tick, TICK_MS);
+    flushTimer = setInterval(() => void flush(), 3e4);
+  });
 }
 function stopMarket() {
   if (timer) clearInterval(timer);
+  if (flushTimer) clearInterval(flushTimer);
   timer = null;
+  flushTimer = null;
+}
+async function flush() {
+  if (dirty.size === 0) return;
+  const pending = [...dirty];
+  dirty.clear();
+  const ops = [];
+  for (const id of pending) {
+    const [cur, tf, bucketStr] = id.split("|");
+    const bucket = Number(bucketStr);
+    const c = series(cur, tf).find((x) => x.time === bucket);
+    if (!c) continue;
+    ops.push({
+      updateOne: {
+        filter: { base: cur, quote: "USD", tf, bucket },
+        update: { $set: { open: c.open, high: c.high, low: c.low, close: c.close, ticks: c.volume } },
+        upsert: true
+      }
+    });
+  }
+  if (ops.length === 0) return;
+  try {
+    await candles().bulkWrite(ops, { ordered: false });
+  } catch {
+  }
+}
+async function hydrate() {
+  const t0 = Date.now();
+  let loaded = 0;
+  try {
+    for (const cur of CURRENCIES) {
+      if (cur === "USD") continue;
+      for (const tf of TIMEFRAMES) {
+        const rows = await candles().find({ base: cur, quote: "USD", tf }).sort({ bucket: -1 }).limit(capFor(cur, tf)).toArray();
+        if (rows.length === 0) continue;
+        const s = series(cur, tf);
+        s.length = 0;
+        for (const r of rows.slice().sort((x, y) => x.bucket - y.bucket)) {
+          s.push({ time: r.bucket, open: r.open, high: r.high, low: r.low, close: r.close, volume: r.ticks ?? 1 });
+        }
+        loaded += rows.length;
+      }
+    }
+  } catch {
+  }
+  let seeded = 0;
+  for (const cur of CURRENCIES) {
+    if (cur === "USD") continue;
+    for (const tf of TIMEFRAMES) {
+      if (series(cur, tf).length > 0) continue;
+      seedLeg(cur, tf);
+      seeded++;
+    }
+  }
+  console.log(`[market] history ready in ${Date.now() - t0}ms (loaded ${loaded} candles, seeded ${seeded} series)`);
+  if (seeded > 0) void flush();
 }
 var SEED = {
-  "1m": { buckets: 48 * 60, sigma: 77e-5, kappa: 6e-3, stepMs: TF_MS["1m"] },
-  "1h": { buckets: 180 * 24, sigma: 35e-4, kappa: 0.05, stepMs: TF_MS["1h"] },
-  "1d": { buckets: 1095, sigma: 6e-3, kappa: 0.03, stepMs: TF_MS["1d"] }
+  "1m": { sigma: 77e-5, kappa: 6e-3 },
+  "1h": { sigma: 35e-4, kappa: 0.05 },
+  "1d": { sigma: 6e-3, kappa: 0.03 }
 };
-async function seedLeg(base, tf) {
+function seedLeg(cur, tf) {
   const cfg = SEED[tf];
-  const mult = VOL_MULT[base];
-  const anchor = anchors[base];
-  const now = Date.now();
-  const currentBucket = bucketOf(now, tf);
-  const docs = [];
+  const mult = VOL_MULT[cur] ?? 0.7;
+  const anchor = anchors[cur];
+  const stepMs = TF_MS[tf];
+  const count = capFor(cur, tf);
+  const endBucket = bucketOf(Date.now(), tf);
+  const raw = [];
   let p = 1;
-  let bucket = currentBucket - cfg.buckets * cfg.stepMs;
-  for (let i = 0; i <= cfg.buckets; i++) {
+  for (let i = 0; i < count; i++) {
     const open = p;
     const close = open * Math.exp(cfg.sigma * mult * gauss() - cfg.kappa * Math.log(open));
     const wick = Math.abs(gauss()) * cfg.sigma * mult * 0.45;
-    const high = Math.max(open, close) * Math.exp(wick);
-    const low = Math.min(open, close) * Math.exp(-wick * (0.6 + Math.random() * 0.8));
-    docs.push({ base, quote: "USD", tf, bucket, open, high, low, close, ticks: 6 + Math.floor(Math.random() * 20) });
+    raw.push({
+      time: endBucket - (count - 1 - i) * stepMs,
+      open,
+      high: Math.max(open, close) * Math.exp(wick),
+      low: Math.min(open, close) * Math.exp(-wick * (0.6 + Math.random() * 0.8)),
+      close,
+      volume: 6 + Math.floor(Math.random() * 20)
+    });
     p = close;
-    bucket += cfg.stepMs;
   }
   const scale = anchor / p;
-  const ops = docs.map((d) => ({
-    updateOne: {
-      filter: { base: d.base, quote: "USD", tf: d.tf, bucket: d.bucket },
-      update: { $setOnInsert: { open: d.open * scale, high: d.high * scale, low: d.low * scale, close: d.close * scale, ticks: d.ticks } },
-      upsert: true
-    }
-  }));
-  if (ops.length > 0) await candles().bulkWrite(ops, { ordered: false });
-}
-async function seedIfNeeded() {
-  const n = await candles().countDocuments();
-  if (n > 0) return;
-  const t0 = Date.now();
-  for (const leg of LEGS) {
-    for (const tf of TIMEFRAMES) {
-      await seedLeg(leg, tf);
-    }
+  const s = series(cur, tf);
+  s.length = 0;
+  for (const c of raw) {
+    s.push({ ...c, open: c.open * scale, high: c.high * scale, low: c.low * scale, close: c.close * scale });
   }
-  console.log(`[market] seeded history in ${Date.now() - t0}ms`);
+  for (const c of s) dirty.add(`${cur}|${tf}|${c.time}`);
 }
 
 // server/src/sieve.ts
@@ -55449,105 +55949,944 @@ function stopSieveJobs() {
   pollDelays.clear();
 }
 
+// server/src/countries.ts
+var EXCLUDED = /* @__PURE__ */ new Set(["israel", "il", "isr"]);
+var STARTING_CREDIT_DZD = 1e5;
+var ROWS2 = [
+  ["Afghanistan", "AF", "AFN"],
+  ["Albania", "AL", "ALL"],
+  ["Algeria", "DZ", "DZD"],
+  ["Andorra", "AD", "EUR"],
+  ["Angola", "AO", "AOA"],
+  ["Antigua and Barbuda", "AG", "XCD"],
+  ["Argentina", "AR", "ARS"],
+  ["Armenia", "AM", "AMD"],
+  ["Aruba", "AW", "AWG"],
+  ["Australia", "AU", "AUD"],
+  ["Austria", "AT", "EUR"],
+  ["Azerbaijan", "AZ", "AZN"],
+  ["Bahamas", "BS", "BSD"],
+  ["Bahrain", "BH", "BHD"],
+  ["Bangladesh", "BD", "BDT"],
+  ["Barbados", "BB", "BBD"],
+  ["Belarus", "BY", "BYN"],
+  ["Belgium", "BE", "EUR"],
+  ["Belize", "BZ", "BZD"],
+  ["Benin", "BJ", "XOF"],
+  ["Bermuda", "BM", "BMD"],
+  ["Bhutan", "BT", "INR"],
+  ["Bolivia", "BO", "BOB"],
+  ["Bosnia and Herzegovina", "BA", "BAM"],
+  ["Botswana", "BW", "BWP"],
+  ["Brazil", "BR", "BRL"],
+  ["Brunei", "BN", "BND"],
+  ["Bulgaria", "BG", "BGN"],
+  ["Burkina Faso", "BF", "XOF"],
+  ["Burundi", "BI", "BIF"],
+  ["Cambodia", "KH", "KHR"],
+  ["Cameroon", "CM", "XAF"],
+  ["Canada", "CA", "CAD"],
+  ["Cape Verde", "CV", "CVE"],
+  ["Cayman Islands", "KY", "KYD"],
+  ["Central African Republic", "CF", "XAF"],
+  ["Chad", "TD", "XAF"],
+  ["Chile", "CL", "CLP"],
+  ["China", "CN", "CNY"],
+  ["Colombia", "CO", "COP"],
+  ["Comoros", "KM", "KMF"],
+  ["Congo (Brazzaville)", "CG", "XAF"],
+  ["Congo (Kinshasa)", "CD", "CDF"],
+  ["Costa Rica", "CR", "CRC"],
+  ["Croatia", "HR", "EUR"],
+  ["Cuba", "CU", "CUP"],
+  ["Curacao", "CW", "ANG"],
+  ["Cyprus", "CY", "EUR"],
+  ["Czechia", "CZ", "CZK"],
+  ["Denmark", "DK", "DKK"],
+  ["Djibouti", "DJ", "DJF"],
+  ["Dominica", "DM", "XCD"],
+  ["Dominican Republic", "DO", "DOP"],
+  ["Ecuador", "EC", "USD"],
+  ["Egypt", "EG", "EGP"],
+  ["El Salvador", "SV", "USD"],
+  ["Equatorial Guinea", "GQ", "XAF"],
+  ["Eritrea", "ER", "ERN"],
+  ["Estonia", "EE", "EUR"],
+  ["Eswatini", "SZ", "SZL"],
+  ["Ethiopia", "ET", "ETB"],
+  ["Fiji", "FJ", "FJD"],
+  ["Finland", "FI", "EUR"],
+  ["France", "FR", "EUR"],
+  ["Gabon", "GA", "XAF"],
+  ["Gambia", "GM", "GMD"],
+  ["Georgia", "GE", "GEL"],
+  ["Germany", "DE", "EUR"],
+  ["Ghana", "GH", "GHS"],
+  ["Gibraltar", "GI", "GBP"],
+  ["Greece", "GR", "EUR"],
+  ["Grenada", "GD", "XCD"],
+  ["Guatemala", "GT", "GTQ"],
+  ["Guinea", "GN", "GNF"],
+  ["Guinea-Bissau", "GW", "XOF"],
+  ["Guyana", "GY", "GYD"],
+  ["Haiti", "HT", "HTG"],
+  ["Honduras", "HN", "HNL"],
+  ["Hong Kong", "HK", "HKD"],
+  ["Hungary", "HU", "HUF"],
+  ["Iceland", "IS", "ISK"],
+  ["India", "IN", "INR"],
+  ["Indonesia", "ID", "IDR"],
+  ["Iran", "IR", "IRR"],
+  ["Iraq", "IQ", "IQD"],
+  ["Ireland", "IE", "EUR"],
+  ["Italy", "IT", "EUR"],
+  ["Ivory Coast", "CI", "XOF"],
+  ["Jamaica", "JM", "JMD"],
+  ["Japan", "JP", "JPY"],
+  ["Jordan", "JO", "JOD"],
+  ["Kazakhstan", "KZ", "KZT"],
+  ["Kenya", "KE", "KES"],
+  ["Kiribati", "KI", "AUD"],
+  ["Kosovo", "XK", "EUR"],
+  ["Kuwait", "KW", "KWD"],
+  ["Kyrgyzstan", "KG", "KGS"],
+  ["Laos", "LA", "LAK"],
+  ["Latvia", "LV", "EUR"],
+  ["Lebanon", "LB", "LBP"],
+  ["Lesotho", "LS", "LSL"],
+  ["Liberia", "LR", "LRD"],
+  ["Libya", "LY", "LYD"],
+  ["Liechtenstein", "LI", "CHF"],
+  ["Lithuania", "LT", "EUR"],
+  ["Luxembourg", "LU", "EUR"],
+  ["Macao", "MO", "MOP"],
+  ["Madagascar", "MG", "MGA"],
+  ["Malawi", "MW", "MWK"],
+  ["Malaysia", "MY", "MYR"],
+  ["Maldives", "MV", "MVR"],
+  ["Mali", "ML", "XOF"],
+  ["Malta", "MT", "EUR"],
+  ["Marshall Islands", "MH", "USD"],
+  ["Mauritania", "MR", "MRU"],
+  ["Mauritius", "MU", "MUR"],
+  ["Mexico", "MX", "MXN"],
+  ["Micronesia", "FM", "USD"],
+  ["Moldova", "MD", "MDL"],
+  ["Monaco", "MC", "EUR"],
+  ["Mongolia", "MN", "MNT"],
+  ["Montenegro", "ME", "EUR"],
+  ["Morocco", "MA", "MAD"],
+  ["Mozambique", "MZ", "MZN"],
+  ["Myanmar", "MM", "MMK"],
+  ["Namibia", "NA", "NAD"],
+  ["Nauru", "NR", "AUD"],
+  ["Nepal", "NP", "NPR"],
+  ["Netherlands", "NL", "EUR"],
+  ["New Zealand", "NZ", "NZD"],
+  ["Nicaragua", "NI", "NIO"],
+  ["Niger", "NE", "XOF"],
+  ["Nigeria", "NG", "NGN"],
+  ["North Macedonia", "MK", "MKD"],
+  ["Norway", "NO", "NOK"],
+  ["Oman", "OM", "OMR"],
+  ["Pakistan", "PK", "PKR"],
+  ["Palau", "PW", "USD"],
+  ["Palestine", "PS", "JOD"],
+  ["Panama", "PA", "PAB"],
+  ["Papua New Guinea", "PG", "PGK"],
+  ["Paraguay", "PY", "PYG"],
+  ["Peru", "PE", "PEN"],
+  ["Philippines", "PH", "PHP"],
+  ["Poland", "PL", "PLN"],
+  ["Portugal", "PT", "EUR"],
+  ["Qatar", "QA", "QAR"],
+  ["Romania", "RO", "RON"],
+  ["Russia", "RU", "RUB"],
+  ["Rwanda", "RW", "RWF"],
+  ["Saint Kitts and Nevis", "KN", "XCD"],
+  ["Saint Lucia", "LC", "XCD"],
+  ["Saint Vincent and the Grenadines", "VC", "XCD"],
+  ["Samoa", "WS", "WST"],
+  ["San Marino", "SM", "EUR"],
+  ["Sao Tome and Principe", "ST", "STN"],
+  ["Saudi Arabia", "SA", "SAR"],
+  ["Senegal", "SN", "XOF"],
+  ["Serbia", "RS", "RSD"],
+  ["Seychelles", "SC", "SCR"],
+  ["Sierra Leone", "SL", "SLE"],
+  ["Singapore", "SG", "SGD"],
+  ["Slovakia", "SK", "EUR"],
+  ["Slovenia", "SI", "EUR"],
+  ["Solomon Islands", "SB", "SBD"],
+  ["Somalia", "SO", "SOS"],
+  ["South Africa", "ZA", "ZAR"],
+  ["South Korea", "KR", "KRW"],
+  ["South Sudan", "SS", "SSP"],
+  ["Spain", "ES", "EUR"],
+  ["Sri Lanka", "LK", "LKR"],
+  ["Sudan", "SD", "SDG"],
+  ["Suriname", "SR", "SRD"],
+  ["Sweden", "SE", "SEK"],
+  ["Switzerland", "CH", "CHF"],
+  ["Syria", "SY", "SYP"],
+  ["Taiwan", "TW", "TWD"],
+  ["Tajikistan", "TJ", "TJS"],
+  ["Tanzania", "TZ", "TZS"],
+  ["Thailand", "TH", "THB"],
+  ["Timor-Leste", "TL", "USD"],
+  ["Togo", "TG", "XOF"],
+  ["Tonga", "TO", "TOP"],
+  ["Trinidad and Tobago", "TT", "TTD"],
+  ["Tunisia", "TN", "TND"],
+  ["Turkey", "TR", "TRY"],
+  ["Turkmenistan", "TM", "TMT"],
+  ["Tuvalu", "TV", "AUD"],
+  ["Uganda", "UG", "UGX"],
+  ["Ukraine", "UA", "UAH"],
+  ["United Arab Emirates", "AE", "AED"],
+  ["United Kingdom", "GB", "GBP"],
+  ["United States", "US", "USD"],
+  ["Uruguay", "UY", "UYU"],
+  ["Uzbekistan", "UZ", "UZS"],
+  ["Vanuatu", "VU", "VUV"],
+  ["Vatican City", "VA", "EUR"],
+  ["Venezuela", "VE", "VES"],
+  ["Vietnam", "VN", "VND"],
+  ["Yemen", "YE", "YER"],
+  ["Zambia", "ZM", "ZMW"],
+  ["Zimbabwe", "ZW", "ZWG"]
+];
+var COUNTRIES = ROWS2.filter(([name, code]) => !EXCLUDED.has(name.toLowerCase()) && !EXCLUDED.has(code.toLowerCase())).map(([name, code, currency]) => {
+  const info = CURRENCY_TABLE[currency];
+  if (!info) throw new Error(`[countries] ${name} references unknown currency ${currency}`);
+  return {
+    name,
+    code,
+    currency,
+    symbol: info.symbol,
+    currencyName: info.name,
+    dzdRate: dzdRate(currency)
+  };
+}).sort((a, b) => a.name.localeCompare(b.name));
+var BLACK_MARKET_RATES = Object.fromEntries(
+  Object.keys(CURRENCY_TABLE).map((code) => [code, dzdRate(code)])
+);
+function getStartingBalanceInCurrency(currency) {
+  const rate = dzdRate(currency);
+  if (!rate) return STARTING_CREDIT_DZD;
+  return roundToCurrency(STARTING_CREDIT_DZD / rate, currency);
+}
+function findCountry(nameOrCode) {
+  if (!nameOrCode) return void 0;
+  const clean = nameOrCode.trim().toLowerCase();
+  if (EXCLUDED.has(clean)) return void 0;
+  return COUNTRIES.find((c) => c.name.toLowerCase() === clean || c.code.toLowerCase() === clean);
+}
+function isValidCountry(nameOrCode) {
+  return findCountry(nameOrCode) !== void 0;
+}
+
+// server/src/assistant.ts
+function num(n, decimals = 2) {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  }).format(n);
+}
+function money(amount, code) {
+  const info = currencyInfo(code);
+  const d = info?.decimals ?? 2;
+  return `${num(amount, d)} ${code}`;
+}
+function rateStr(rate) {
+  if (rate === 0) return "0";
+  if (rate >= 1e3) return num(rate, 2);
+  if (rate >= 1) return num(rate, 4);
+  if (rate >= 1e-4) return num(rate, 6);
+  return rate.toExponential(4);
+}
+var pct = (v) => `${v >= 0 ? "+" : ""}${num(v, 2)}%`;
+function otherHardCurrency(main2, prefer = "CHF") {
+  if (main2 !== prefer) return prefer;
+  return prefer === "CHF" ? "EUR" : "CHF";
+}
+var ALIASES = {
+  dinar: "DZD",
+  dinars: "DZD",
+  dzd: "DZD",
+  algerian: "DZD",
+  da: "DZD",
+  dinard: "DZD",
+  euro: "EUR",
+  euros: "EUR",
+  eur: "EUR",
+  dollar: "USD",
+  dollars: "USD",
+  usd: "USD",
+  buck: "USD",
+  bucks: "USD",
+  pound: "GBP",
+  pounds: "GBP",
+  sterling: "GBP",
+  gbp: "GBP",
+  franc: "CHF",
+  francs: "CHF",
+  "franc suisse": "CHF",
+  swiss: "CHF",
+  chf: "CHF",
+  yen: "JPY",
+  jpy: "JPY",
+  dirham: "AED",
+  dirhams: "AED",
+  aed: "AED",
+  riyal: "SAR",
+  riyals: "SAR",
+  sar: "SAR",
+  kuwaiti: "KWD",
+  kwd: "KWD",
+  lira: "TRY",
+  liras: "TRY",
+  try: "TRY",
+  yuan: "CNY",
+  renminbi: "CNY",
+  rand: "ZAR",
+  rupee: "INR",
+  rupees: "INR",
+  real: "BRL",
+  reais: "BRL",
+  peso: "MXN",
+  pesos: "MXN",
+  krona: "SEK",
+  krone: "NOK",
+  won: "KRW",
+  ringgit: "MYR",
+  baht: "THB",
+  naira: "NGN"
+};
+function resolveCurrency(token) {
+  const t = token.trim().toLowerCase();
+  if (!t) return null;
+  const upper = t.toUpperCase();
+  if (isCurrency(upper)) return upper;
+  if (ALIASES[t] && isCurrency(ALIASES[t])) return ALIASES[t];
+  const byName = CURRENCIES.find((c) => CURRENCY_META[c].name.toLowerCase() === t);
+  return byName ?? null;
+}
+function mentionedCurrencies(text) {
+  const found = [];
+  const push = (c) => {
+    if (c && !found.includes(c)) found.push(c);
+  };
+  for (const m of text.toUpperCase().matchAll(/\b[A-Z]{3}\b/g)) {
+    if (isCurrency(m[0])) push(m[0]);
+  }
+  const lower = text.toLowerCase();
+  for (const [word, code] of Object.entries(ALIASES)) {
+    if (new RegExp(`\\b${word}\\b`).test(lower)) push(code);
+  }
+  for (const c of CURRENCIES) {
+    if (lower.includes(CURRENCY_META[c].name.toLowerCase())) push(c);
+  }
+  return found;
+}
+function holdings(ctx) {
+  const rows = [];
+  let totalUsd = 0;
+  for (const [currency, balance] of Object.entries(ctx.balances)) {
+    if (!isCurrency(currency) || balance <= 0) continue;
+    const usd = balance * usdPrice(currency);
+    totalUsd += usd;
+    rows.push({ currency, balance, usd, share: 0 });
+  }
+  for (const r of rows) r.share = totalUsd > 0 ? r.usd / totalUsd * 100 : 0;
+  rows.sort((a, b) => b.usd - a.usd);
+  return { rows, totalUsd };
+}
+function tryConversion(text, ctx) {
+  const m = text.match(
+    /(\d[\d\s,]*(?:\.\d+)?)\s*([a-z]{3}\b|[a-z]{4,}\b)?\s*(?:to|in|into|->|=>|for|worth in|as)\s+([a-z]{3}\b|[a-z]{4,}(?:\s[a-z]+)?)/i
+  );
+  if (!m) return null;
+  const amount = Number(m[1].replace(/[\s,]/g, ""));
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const from = resolveCurrency(m[2] ?? "") ?? ctx.mainCurrency;
+  const to = resolveCurrency(m[3] ?? "");
+  if (!to || from === to) return null;
+  const mid = midRate(from, to);
+  if (!mid) return null;
+  const executed = mid * (1 - SPREAD);
+  const gross = roundToCurrency(amount * mid, to);
+  const net = roundToCurrency(amount * executed, to);
+  const balance = ctx.balances[from] ?? 0;
+  const q = quoteFor(from, to);
+  const lines = [
+    `${money(amount, from)} converts to ${money(net, to)} at the live parallel mid.`,
+    "",
+    `Mid rate       1 ${from} = ${rateStr(mid)} ${to}`,
+    `Your fill      1 ${from} = ${rateStr(executed)} ${to}  (${num(SPREAD * 100, 2)}% desk spread)`,
+    `Mid value      ${money(gross, to)}`,
+    `Spread cost    ${money(roundToCurrency(gross - net, to), to)}`
+  ];
+  if (q) lines.push(`24h move       ${pct(q.change24h)} on ${from}/${to}`);
+  if (from !== "DZD" && to !== "DZD") {
+    lines.push("", `Street reference: ${money(amount, from)} is ${money(roundToCurrency(amount * midRate(from, "DZD"), "DZD"), "DZD")} at the Square Port-Sa\xEFd cash rate.`);
+  }
+  if (balance < amount) {
+    lines.push("", `Heads up: your ${from} wallet holds ${money(balance, from)}, so this exact size is not currently funded.`);
+  }
+  return {
+    text: lines.join("\n"),
+    action: balance >= amount ? { type: "trade", from, to, amount, label: `Execute ${money(amount, from)} to ${to}` } : { type: "trade", from, to, label: `Open ${from}/${to} in the trade panel` },
+    suggestions: [`${to} rate today`, "Show my portfolio", `Compare ${from} and ${to}`]
+  };
+}
+function tryRate(text, ctx) {
+  const asksRate = /\brate|price|quote|how (?:is|are|much|'s)|worth|doing|today|level|trading\b/i.test(text);
+  const mentioned = mentionedCurrencies(text);
+  if (!asksRate || mentioned.length === 0) return null;
+  const explicitPair = text.match(/\b([a-z]{3})\s*\/\s*([a-z]{3})\b/i);
+  const base = explicitPair ? resolveCurrency(explicitPair[1]) ?? mentioned[0] : mentioned[0];
+  const quote = explicitPair ? resolveCurrency(explicitPair[2]) ?? "DZD" : mentioned[1] ?? (base === ctx.mainCurrency ? "DZD" : ctx.mainCurrency);
+  if (!base || !quote || base === quote) return null;
+  const q = quoteFor(base, quote);
+  if (!q) return null;
+  const meta = CURRENCY_META[base];
+  const premium = parallelPremiumPct(base);
+  const lines = [
+    `${base}/${quote} \u2014 ${meta.name}`,
+    "",
+    `Parallel mid   ${rateStr(q.price)} ${quote}`,
+    `Desk buy       ${rateStr(q.price * (1 - SPREAD))} ${quote}`,
+    `Desk sell      ${rateStr(q.price * (1 + SPREAD))} ${quote}`,
+    `24h change     ${pct(q.change24h)}`,
+    `Session range  ${rateStr(q.dayLow)} to ${rateStr(q.dayHigh)}`
+  ];
+  if (base !== "DZD") {
+    lines.push(`Street in DZD  ${rateStr(midRate(base, "DZD"))} DA per 1 ${base}`);
+  }
+  if (premium !== null && meta.officialUnitsPerUsd) {
+    const officialInUsd = 1 / meta.officialUnitsPerUsd;
+    lines.push(
+      "",
+      `${base} runs a genuine parallel market. The official rate is ${num(meta.officialUnitsPerUsd, meta.officialUnitsPerUsd >= 1e3 ? 0 : 2)} ${base} per USD; the street clears at ${num(meta.unitsPerUsd, meta.unitsPerUsd >= 1e3 ? 0 : 2)}. That is a ${pct(premium)} gap, and the street number is what Zizz quotes.`
+    );
+    void officialInUsd;
+  } else if (base !== "USD") {
+    lines.push("", `${base} has no parallel market of its own: the street rate and the interbank rate are the same, so this is a clean market price.`);
+  }
+  return {
+    text: lines.join("\n"),
+    action: { type: "trade", from: quote, to: base, label: `Trade ${quote} into ${base}` },
+    suggestions: [`Convert 1000 ${quote} to ${base}`, "Best performers today", "Why is the street rate higher than the bank?"]
+  };
+}
+function tryPortfolio(text, ctx) {
+  if (!/\b(portfolio|balance|balances|wallet|wallets|holdings|how much do i|my money|net worth|total)\b/i.test(text)) return null;
+  const { rows, totalUsd } = holdings(ctx);
+  if (rows.length === 0) {
+    return {
+      text: "Your wallets are all empty right now, so there is nothing to value. Your starting credit lands in your main wallet when the account is created.",
+      suggestions: ["How does my starting credit work?", "EUR rate today"]
+    };
+  }
+  const main2 = ctx.mainCurrency;
+  const totalMain = roundToCurrency(totalUsd / usdPrice(main2), main2);
+  const totalDzd = roundToCurrency(totalUsd * DZD_PER_USD_PARALLEL, "DZD");
+  const lines = [
+    `Portfolio for ${ctx.name} \u2014 ${ctx.country}`,
+    "",
+    `Total value    ${money(totalMain, main2)}`,
+    `               ${money(roundToCurrency(totalUsd, "USD"), "USD")} / ${money(totalDzd, "DZD")} street`,
+    `Wallets funded ${rows.length} of ${Object.keys(ctx.balances).length}`,
+    "",
+    "Allocation"
+  ];
+  for (const r of rows.slice(0, 10)) {
+    const bar = "#".repeat(Math.max(1, Math.round(r.share / 4)));
+    lines.push(`  ${r.currency.padEnd(4)} ${num(r.share, 1).padStart(5)}%  ${bar}  ${money(r.balance, r.currency)}`);
+  }
+  if (rows.length > 10) lines.push(`  ...and ${rows.length - 10} smaller positions`);
+  const top = rows[0];
+  const hardShare = rows.filter((r) => MAJOR_CURRENCIES.includes(r.currency) && r.currency !== main2).reduce((s, r) => s + r.share, 0);
+  lines.push(
+    "",
+    `Concentration: ${num(top.share, 1)}% sits in ${top.currency}. ${num(hardShare, 1)}% is held in hard currencies outside your home unit.`
+  );
+  if (hardShare < 20) {
+    lines.push(`With that little outside ${main2}, your purchasing power tracks ${main2} almost one-for-one. Moving part of it into CHF, EUR or USD is the usual way to damp that.`);
+  }
+  return {
+    text: lines.join("\n"),
+    action: { type: "trade", from: top.currency, label: "Rebalance from your largest position" },
+    suggestions: ["Best performers today", `Convert 10000 ${main2} to ${otherHardCurrency(main2)}`, "Weekly limit status"]
+  };
+}
+function tryMovers(text) {
+  if (!/\b(best|worst|top|movers|moved|moving|performers|gainers|losers|biggest)\b/i.test(text)) return null;
+  const ranked = CHART_PAIRS.map((p) => quoteFor(p.base, p.quote)).filter((q) => q !== null).sort((a, b) => b.change24h - a.change24h);
+  if (ranked.length === 0) return null;
+  const lines = ["24h movers across the pairs Zizz quotes", ""];
+  for (const q of ranked.slice(0, 5)) {
+    lines.push(`  ${q.pair.padEnd(9)} ${rateStr(q.price).padStart(12)}  ${pct(q.change24h).padStart(8)}`);
+  }
+  lines.push("", "Weakest");
+  for (const q of ranked.slice(-3).reverse()) {
+    lines.push(`  ${q.pair.padEnd(9)} ${rateStr(q.price).padStart(12)}  ${pct(q.change24h).padStart(8)}`);
+  }
+  const best = ranked[0];
+  lines.push(
+    "",
+    `${best.base} is the strongest leg against ${best.quote} over the last 24 hours at ${pct(best.change24h)}. One day of movement is noise, not a trend \u2014 treat it as a starting point, not a signal.`
+  );
+  return {
+    text: lines.join("\n"),
+    action: { type: "chart", from: best.base, to: best.quote, label: `Chart ${best.pair}` },
+    suggestions: ["Show my portfolio", `${best.base} rate today`]
+  };
+}
+function tryParallelExplainer(text, ctx) {
+  if (!/\b(black market|parallel|street|official|bank rate|bank price|square|premium|why.*(higher|gap|differ)|difference)\b/i.test(text)) return null;
+  const subject = mentionedCurrencies(text).find((c) => parallelPremiumPct(c) !== null) ?? (parallelPremiumPct(ctx.mainCurrency) !== null ? ctx.mainCurrency : "DZD");
+  const meta = CURRENCY_META[subject];
+  const premium = parallelPremiumPct(subject);
+  const lines = [
+    "Official rate versus street rate",
+    "",
+    "Zizz quotes the parallel (street cash) market throughout. Where a country runs capital controls, the posted bank rate is an administered number you cannot transact at in size, while the street rate is the price real cash actually changes hands at."
+  ];
+  if (premium !== null && meta.officialUnitsPerUsd) {
+    lines.push(
+      "",
+      `${subject} \u2014 ${meta.name}`,
+      `  Official   ${num(meta.officialUnitsPerUsd, meta.officialUnitsPerUsd >= 1e3 ? 0 : 2)} ${subject} per USD`,
+      `  Street     ${num(meta.unitsPerUsd, meta.unitsPerUsd >= 1e3 ? 0 : 2)} ${subject} per USD`,
+      `  Premium    ${pct(premium)}`
+    );
+  }
+  const others = CURRENCIES.filter((c) => parallelPremiumPct(c) !== null && c !== subject).sort((a, b) => (parallelPremiumPct(b) ?? 0) - (parallelPremiumPct(a) ?? 0)).slice(0, 6);
+  if (others.length > 0) {
+    lines.push("", "Widest gaps the platform tracks");
+    for (const c of others) {
+      lines.push(`  ${c.padEnd(4)} ${pct(parallelPremiumPct(c)).padStart(10)}  ${CURRENCY_META[c].name}`);
+    }
+  }
+  lines.push(
+    "",
+    "What drives the gap: currency quotas for citizens, import licensing, and a central bank that will not supply dollars at the posted price. Demand reroutes to cash desks, and the street price is where it clears.",
+    "",
+    `These are seeded reference rates as of ${RATES_AS_OF}, not a live street feed. Real parallel rates move daily and vary by city and by desk.`
+  );
+  return {
+    text: lines.join("\n"),
+    suggestions: ["EUR rate today", "Show my portfolio", "How does my starting credit work?"]
+  };
+}
+function tryCredit(text, ctx) {
+  if (!/\b(card|credit|starting|initial|100[,\s]?000|100k|seed|how much did i get|why do i have)\b/i.test(text)) return null;
+  const main2 = ctx.mainCurrency;
+  const meta = CURRENCY_META[main2];
+  const rate = midRate(main2, "DZD");
+  const seeded = roundToCurrency(STARTING_DZD / (rate || 1), main2);
+  const current = ctx.balances[main2] ?? 0;
+  const delta = current - seeded;
+  return {
+    text: [
+      "Your main wallet and starting credit",
+      "",
+      `Country        ${ctx.country}`,
+      `Main wallet    ${main2} \u2014 ${meta.name} (${meta.symbol})`,
+      `Seeded with    ${money(seeded, main2)}`,
+      main2 === "DZD" ? `Basis          ${num(STARTING_DZD, 0)} DZD at the Square Port-Sa\xEFd cash rate` : `Basis          ${num(STARTING_DZD, 0)} DZD of street purchasing power at ${rateStr(rate)} DA per ${main2}`,
+      `Balance now    ${money(current, main2)} (${delta >= 0 ? "+" : ""}${money(roundToCurrency(delta, main2), main2)} since opening)`,
+      "",
+      `Every account opens with the same real purchasing power \u2014 ${num(STARTING_DZD, 0)} dinars at the Square Port-Sa\xEFd cash rate \u2014 converted into the currency of the country you registered from. Your main wallet is the one your card is denominated in; the sub-wallets in EUR, USD, GBP, CHF and the other hard currencies start empty and fill as you trade into them.`
+    ].join("\n"),
+    action: { type: "trade", from: main2, to: otherHardCurrency(main2), label: `Move some ${main2} into a hard currency` },
+    suggestions: ["Show my portfolio", `Convert 10000 ${main2} to ${otherHardCurrency(main2, "EUR")}`, "What is my weekly limit?"]
+  };
+}
+function tryLimit(text, ctx) {
+  if (!/\b(limit|quota|cap|how much can i (?:trade|exchange)|remaining)\b/i.test(text)) return null;
+  const used = ctx.weeklyUsedUsd;
+  const left = Math.max(0, WEEKLY_LIMIT_USD - used);
+  const share = used / WEEKLY_LIMIT_USD * 100;
+  const main2 = ctx.mainCurrency;
+  return {
+    text: [
+      "Weekly exchange limit",
+      "",
+      `Allowance      ${money(WEEKLY_LIMIT_USD, "USD")} of notional per week`,
+      `Used           ${money(roundToCurrency(used, "USD"), "USD")} (${num(share, 1)}%)`,
+      `Remaining      ${money(roundToCurrency(left, "USD"), "USD")}`,
+      `In your unit   about ${money(roundToCurrency(left / usdPrice(main2), main2), main2)}`,
+      `Trades booked  ${ctx.tradeCount}`,
+      "",
+      "The limit counts the USD notional of everything you exchange, in either direction, and resets at the start of each calendar week."
+    ].join("\n"),
+    suggestions: ["Show my portfolio", "Best performers today"]
+  };
+}
+function tryCompare(text, ctx) {
+  if (!/\b(compare|versus|vs\.?|better|stronger|which should i)\b/i.test(text)) return null;
+  const found = mentionedCurrencies(text).filter((c) => c !== ctx.mainCurrency);
+  const pair = found.length >= 2 ? found.slice(0, 2) : [found[0], "EUR"].filter(Boolean);
+  if (pair.length < 2 || pair[0] === pair[1]) return null;
+  const [a, b] = pair;
+  const lines = [`${a} against ${b}`, ""];
+  for (const c of [a, b]) {
+    const meta = CURRENCY_META[c];
+    const q2 = quoteFor(c, ctx.mainCurrency);
+    const prem = parallelPremiumPct(c);
+    lines.push(
+      `${c} \u2014 ${meta.name}`,
+      `  Street DZD   ${rateStr(midRate(c, "DZD"))} DA per unit`,
+      `  Versus ${ctx.mainCurrency.padEnd(4)} ${q2 ? `${rateStr(q2.price)} (${pct(q2.change24h)} 24h)` : "n/a"}`,
+      `  Parallel gap ${prem === null ? "none \u2014 clean market rate" : pct(prem)}`,
+      ""
+    );
+  }
+  const cross = midRate(a, b);
+  const q = quoteFor(a, b);
+  lines.push(
+    `Cross          1 ${a} = ${rateStr(cross)} ${b}${q ? ` (${pct(q.change24h)} 24h)` : ""}`,
+    "",
+    `Both are real claims on different economies, so "better" depends on what you are protecting against. ${a} and ${b} only diverge meaningfully over months, not days \u2014 the 24h figures above are noise at this horizon.`
+  );
+  return {
+    text: lines.join("\n"),
+    action: { type: "chart", from: a, to: b, label: `Chart ${a}/${b}` },
+    suggestions: [`Convert 1000 ${a} to ${b}`, "Show my portfolio"]
+  };
+}
+function tryHelp(text, ctx) {
+  if (!/\b(help|what can you|who are you|hello|hi|hey|salam|bonjour|start|commands)\b/i.test(text)) return null;
+  const main2 = ctx.mainCurrency;
+  return {
+    text: [
+      `${ctx.name}, this is the Zizz market desk. I read your live wallet balances and the engine's current parallel prices, so every number I give you is computed from the state of your account right now.`,
+      "",
+      "Things worth asking:",
+      `  Convert 2500 ${main2} to CHF        exact fill, spread and street reference`,
+      "  EUR/DZD rate                      mid, desk buy and sell, 24h range",
+      "  Show my portfolio                 valuation, allocation, concentration",
+      "  Best performers today             ranked 24h moves across quoted pairs",
+      "  Why is the street rate higher?    official versus parallel, with the real gap",
+      "  Compare CHF and EUR               side by side against your own currency",
+      "  Weekly limit status               what you have used and what is left",
+      "",
+      `I will not pretend to forecast a price. I can tell you what something costs, what you hold, and how the street rate compares to the posted bank rate \u2014 and I will say so when I do not know.`
+    ].join("\n"),
+    suggestions: ["Show my portfolio", `Convert 5000 ${main2} to ${otherHardCurrency(main2, "EUR")}`, "Best performers today"]
+  };
+}
+function tryForecast(text) {
+  if (!/\b(forecast|predict|prediction|will.*(rise|fall|go up|go down)|target|next week|tomorrow|should i buy|moon)\b/i.test(text)) return null;
+  const ranked = CHART_PAIRS.map((p) => quoteFor(p.base, p.quote)).filter((q) => q !== null).sort((a, b) => Math.abs(b.change24h) - Math.abs(a.change24h));
+  const lines = [
+    "I do not forecast prices, and you should be suspicious of anything that does.",
+    "",
+    "What I can give you instead is what is actually true right now:",
+    ""
+  ];
+  for (const q of ranked.slice(0, 4)) {
+    lines.push(`  ${q.pair.padEnd(9)} ${rateStr(q.price).padStart(12)}  ${pct(q.change24h).padStart(8)} 24h  range ${rateStr(q.dayLow)} to ${rateStr(q.dayHigh)}`);
+  }
+  lines.push(
+    "",
+    "The durable structural facts are more useful than a price target: currencies under capital controls carry a persistent parallel premium, and hard currencies hold purchasing power against them over years. That is a reason to diversify, not a reason to time a trade.",
+    "",
+    "This is not financial advice, and I am not a licensed adviser."
+  );
+  return { text: lines.join("\n"), suggestions: ["Show my portfolio", "Why is the street rate higher than the bank?"] };
+}
+var HANDLERS = [
+  tryConversion,
+  tryCompare,
+  tryPortfolio,
+  tryLimit,
+  tryCredit,
+  tryMovers,
+  tryForecast,
+  tryParallelExplainer,
+  tryRate,
+  tryHelp
+];
+function ask(input, ctx) {
+  const text = (input ?? "").trim();
+  if (!text) {
+    return { text: "Ask me something about rates, your wallets, or a conversion.", suggestions: ["Show my portfolio", "EUR rate today"] };
+  }
+  for (const handler of HANDLERS) {
+    const reply = handler(text, ctx);
+    if (reply) return reply;
+  }
+  const mentioned = mentionedCurrencies(text);
+  if (mentioned.length === 1) {
+    const c = mentioned[0];
+    const target = c === ctx.mainCurrency ? "DZD" : ctx.mainCurrency;
+    const q = quoteFor(c, target);
+    return {
+      text: [
+        `I am not sure what you are asking about ${c}, so here is where it stands:`,
+        "",
+        `${c} \u2014 ${CURRENCY_META[c].name}`,
+        `  ${c}/${target}  ${q ? `${rateStr(q.price)} (${pct(q.change24h)} 24h)` : "n/a"}`,
+        `  Street DZD   ${rateStr(midRate(c, "DZD"))} DA per unit`,
+        `  Your balance ${money(ctx.balances[c] ?? 0, c)}`,
+        "",
+        `Try "convert 1000 ${ctx.mainCurrency} to ${c}" or "${c} rate today".`
+      ].join("\n"),
+      action: { type: "trade", to: c, from: ctx.mainCurrency, label: `Trade ${ctx.mainCurrency} into ${c}` },
+      suggestions: [`${c} rate today`, `Convert 1000 ${ctx.mainCurrency} to ${c}`]
+    };
+  }
+  const { totalUsd } = holdings(ctx);
+  return {
+    text: [
+      `I could not work out what you meant by that, and I would rather say so than guess.`,
+      "",
+      `What I can do: live conversions at the parallel rate, a rate card for any of the ${CURRENCIES.length} currencies on the platform, your portfolio valuation and allocation, 24h movers, your weekly limit, and an honest comparison of street versus official rates.`,
+      "",
+      `For reference, your wallets are worth about ${money(roundToCurrency(totalUsd, "USD"), "USD")} right now.`
+    ].join("\n"),
+    suggestions: ["Show my portfolio", "Best performers today", `Convert 1000 ${ctx.mainCurrency} to ${otherHardCurrency(ctx.mainCurrency, "EUR")}`, "What can you do?"]
+  };
+}
+
 // server/src/index.ts
 var PORT2 = Number(process.env.PORT ?? 4e3);
 var app = (0, import_express.default)();
 app.use(import_express.default.json());
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "content-type, authorization");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
-  if (_req.method === "OPTIONS") {
+  if (req.method === "OPTIONS") {
     res.sendStatus(204);
     return;
   }
   next();
 });
+app.use("/api", async (req, res, next) => {
+  if (req.path === "/health") {
+    next();
+    return;
+  }
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({
+      error: "database_unavailable",
+      message: "The exchange cannot reach its database right now. Nothing was changed."
+    });
+    void err;
+  }
+});
+app.get("/api/countries", (_req, res) => {
+  res.json({ countries: COUNTRIES });
+});
+app.get("/api/currencies", (_req, res) => {
+  res.json({
+    currencies: Object.values(CURRENCY_META),
+    majors: MAJOR_CURRENCIES,
+    pairs: CHART_PAIRS,
+    spread: SPREAD,
+    dzdPerUsd: DZD_PER_USD_PARALLEL,
+    ratesAsOf: RATES_AS_OF
+  });
+});
+app.get("/api/rates", (_req, res) => {
+  const rates = CURRENCIES.map((code) => {
+    const meta = CURRENCY_META[code];
+    return {
+      code,
+      name: meta.name,
+      symbol: meta.symbol,
+      decimals: meta.decimals,
+      dzd: midRate(code, "DZD"),
+      usd: usdPrice(code),
+      parallel: meta.parallel,
+      officialUnitsPerUsd: meta.officialUnitsPerUsd ?? null,
+      premiumPct: parallelPremiumPct(code)
+    };
+  });
+  res.json({ rates, ratesAsOf: RATES_AS_OF, dzdPerUsd: DZD_PER_USD_PARALLEL });
+});
+function walletSetFor(mainCurrency) {
+  return [.../* @__PURE__ */ new Set([mainCurrency, ...MAJOR_CURRENCIES])];
+}
+function publicUser(doc) {
+  const country = findCountry(doc.country ?? "Algeria") ?? COUNTRIES[0];
+  const currency = doc.main_currency ?? country.currency;
+  const meta = CURRENCY_META[currency];
+  return {
+    id: doc._id.toString(),
+    email: doc.email,
+    name: doc.name,
+    country: doc.country ?? country.name,
+    country_code: country.code,
+    main_currency: currency,
+    symbol: meta?.symbol ?? currency,
+    currency_name: meta?.name ?? currency,
+    decimals: meta?.decimals ?? 2
+  };
+}
 app.post("/api/auth/register", async (req, res) => {
-  const { name, email, password } = req.body ?? {};
+  const { name, email, password, country: reqCountry } = req.body ?? {};
   if (!name || !email || !password) {
-    res.status(400).json({ error: "missing_fields", message: "name, email, and password are required." });
+    res.status(400).json({ error: "missing_fields", message: "Name, email and password are all required." });
     return;
   }
   if (typeof password !== "string" || password.length < 8) {
     res.status(400).json({ error: "password_too_short", message: "Password must be at least 8 characters." });
     return;
   }
-  const existing = await users().findOne({ email: email.toLowerCase().trim() });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email).trim())) {
+    res.status(400).json({ error: "invalid_email", message: "That email address is not valid." });
+    return;
+  }
+  const chosenCountry = reqCountry ? String(reqCountry).trim() : "Algeria";
+  if (!isValidCountry(chosenCountry)) {
+    res.status(400).json({ error: "invalid_country", message: "That country is not available on Zizz." });
+    return;
+  }
+  const countryInfo = findCountry(chosenCountry);
+  const mainCurrency = countryInfo.currency;
+  const initialBalance = getStartingBalanceInCurrency(mainCurrency);
+  const normalisedEmail = String(email).toLowerCase().trim();
+  const existing = await users().findOne({ email: normalisedEmail });
   if (existing) {
     res.status(409).json({ error: "email_taken", message: "An account with this email already exists." });
     return;
   }
   const { hash, salt } = hashPassword(password);
-  const now = Date.now();
   const result = await users().insertOne({
-    email: email.toLowerCase().trim(),
-    name: name.trim(),
+    email: normalisedEmail,
+    name: String(name).trim(),
+    country: countryInfo.name,
+    main_currency: mainCurrency,
     pass_hash: hash,
     pass_salt: salt,
-    created_at: now
+    created_at: Date.now()
   });
   const userId = result.insertedId.toString();
-  const walletDocs = CURRENCIES.map((cur) => ({
-    user_id: userId,
-    currency: cur,
-    balance: cur === "DZD" ? STARTING_DZD : 0
-  }));
-  await wallets().insertMany(walletDocs);
-  const token = signToken(userId);
-  res.status(201).json({ token, user: { id: userId, email: email.toLowerCase().trim(), name: name.trim() } });
+  await wallets().insertMany(
+    walletSetFor(mainCurrency).map((currency) => ({
+      user_id: userId,
+      currency,
+      balance: currency === mainCurrency ? initialBalance : 0
+    }))
+  );
+  res.status(201).json({
+    token: signToken(userId),
+    user: { ...publicUser({ _id: result.insertedId, email: normalisedEmail, name: String(name).trim(), country: countryInfo.name, main_currency: mainCurrency }), initial_balance: initialBalance }
+  });
 });
 app.post("/api/auth/login", async (req, res) => {
   const { email, password } = req.body ?? {};
   if (!email || !password) {
-    res.status(400).json({ error: "missing_fields", message: "email and password are required." });
+    res.status(400).json({ error: "missing_fields", message: "Email and password are required." });
     return;
   }
-  const user = await users().findOne({ email: email.toLowerCase().trim() });
+  const user = await users().findOne({ email: String(email).toLowerCase().trim() });
   if (!user || !verifyPassword(password, user.pass_salt, user.pass_hash)) {
     res.status(401).json({ error: "invalid_credentials", message: "Invalid email or password." });
     return;
   }
-  const token = signToken(user._id.toString());
-  res.json({ token, user: { id: user._id.toString(), email: user.email, name: user.name } });
+  res.json({ token: signToken(user._id.toString()), user: publicUser(user) });
 });
 app.get("/api/me", requireAuth, async (req, res) => {
-  const u = req.user;
-  res.json({ user: { id: u._id.toString(), email: u.email, name: u.name } });
+  res.json({ user: publicUser(req.user) });
 });
 app.get("/api/wallets", requireAuth, async (req, res) => {
   const u = req.user;
-  const ws = await wallets().find({ user_id: u._id.toString() }).toArray();
-  res.json({ wallets: ws.map((w) => ({ currency: w.currency, balance: w.balance })) });
+  const main2 = u.main_currency ?? "DZD";
+  const rows = await wallets().find({ user_id: u._id.toString() }).toArray();
+  let totalUsd = 0;
+  const enriched = rows.filter((w) => isCurrency(w.currency)).map((w) => {
+    const usd = w.balance * usdPrice(w.currency);
+    totalUsd += usd;
+    const meta = CURRENCY_META[w.currency];
+    return {
+      currency: w.currency,
+      balance: w.balance,
+      name: meta.name,
+      symbol: meta.symbol,
+      decimals: meta.decimals,
+      usd_value: usd,
+      main_value: w.balance * midRate(w.currency, main2),
+      dzd_value: w.balance * midRate(w.currency, "DZD"),
+      is_main: w.currency === main2
+    };
+  }).sort((a, b) => (b.is_main ? 1 : 0) - (a.is_main ? 1 : 0) || b.usd_value - a.usd_value);
+  res.json({
+    wallets: enriched,
+    main_currency: main2,
+    total_usd: totalUsd,
+    total_main: totalUsd / (usdPrice(main2) || 1),
+    total_dzd: totalUsd * DZD_PER_USD_PARALLEL
+  });
 });
 app.get("/api/trades", requireAuth, async (req, res) => {
-  const u = req.user;
-  const limit = Math.min(Number(req.query.limit ?? 20), 100);
-  const ts = await trades().find({ user_id: u._id.toString() }).sort({ created_at: -1 }).limit(limit).toArray();
-  const weekKey = getWeekKey();
-  const usage = await weeklyUsage().findOne({ user_id: u._id.toString(), week_key: weekKey });
+  const userId = req.user._id.toString();
+  const limit = Math.min(Math.max(Number(req.query.limit ?? 25), 1), 100);
+  const rows = await trades().find({ user_id: userId }).sort({ created_at: -1 }).limit(limit).toArray();
+  const usage = await weeklyUsage().findOne({ user_id: userId, week_key: getWeekKey() });
   res.json({
-    trades: ts.map((t) => ({
+    trades: rows.map((t) => ({
       id: t._id.toString(),
       from_currency: t.from_currency,
       to_currency: t.to_currency,
       from_amount: t.from_amount,
       to_amount: t.to_amount,
       rate: t.rate,
+      usd_volume: t.usd_volume,
       created_at: t.created_at
     })),
-    weeklyUsed: usage?.usd_used ?? 0
+    weeklyUsed: usage?.usd_used ?? 0,
+    weeklyLimit: WEEKLY_LIMIT_USD
+  });
+});
+app.get("/api/quote", (req, res) => {
+  const { from, to, amount } = req.query;
+  if (!isCurrency(from) || !isCurrency(to)) {
+    res.status(400).json({ error: "invalid_currency", message: "Both from and to must be supported currency codes." });
+    return;
+  }
+  const f = String(from).toUpperCase(), t = String(to).toUpperCase();
+  if (f === t) {
+    res.status(400).json({ error: "same_currency", message: "Pick two different currencies." });
+    return;
+  }
+  const mid = midRate(f, t);
+  const rate = mid * (1 - SPREAD);
+  const amt = Number(amount);
+  const q = quoteFor(f, t);
+  res.json({
+    from: f,
+    to: t,
+    mid,
+    rate,
+    spread: SPREAD,
+    amount: Number.isFinite(amt) && amt > 0 ? amt : null,
+    receive: Number.isFinite(amt) && amt > 0 ? roundToCurrency(amt * rate, t) : null,
+    change24h: q?.change24h ?? 0,
+    dayHigh: q?.dayHigh ?? mid,
+    dayLow: q?.dayLow ?? mid
   });
 });
 app.post("/api/trades", requireAuth, async (req, res) => {
   const u = req.user;
   const { fromCurrency, toCurrency, fromAmount: rawAmount } = req.body ?? {};
   if (!isCurrency(fromCurrency) || !isCurrency(toCurrency)) {
-    res.status(400).json({ error: "invalid_currency", message: "Invalid currency code." });
+    res.status(400).json({ error: "invalid_currency", message: "Both currencies must be supported codes." });
     return;
   }
-  if (fromCurrency === toCurrency) {
-    res.status(400).json({ error: "same_currency", message: "From and To currencies must differ." });
+  const from = String(fromCurrency).toUpperCase();
+  const to = String(toCurrency).toUpperCase();
+  if (from === to) {
+    res.status(400).json({ error: "same_currency", message: "From and To must differ." });
     return;
   }
   const fromAmount = Number(rawAmount);
@@ -55556,40 +56895,51 @@ app.post("/api/trades", requireAuth, async (req, res) => {
     return;
   }
   const userId = u._id.toString();
-  const fromWallet = await wallets().findOne({ user_id: userId, currency: fromCurrency });
+  const fromWallet = await wallets().findOne({ user_id: userId, currency: from });
   if (!fromWallet || fromWallet.balance < fromAmount) {
-    res.status(400).json({ error: "insufficient_funds", message: "Insufficient balance." });
+    res.status(400).json({
+      error: "insufficient_funds",
+      message: `Your ${from} wallet holds ${roundToCurrency(fromWallet?.balance ?? 0, from)}.`
+    });
     return;
   }
-  const midRateVal = midRate(fromCurrency, toCurrency);
-  const rate = midRateVal * (fromCurrency === "DZD" ? 1 + SPREAD : 1 - SPREAD);
-  const toAmount = fromAmount * rate;
-  const usdVol = fromCurrency === "USD" ? fromAmount : fromCurrency === "DZD" ? fromAmount / midRate("DZD", "USD") : fromAmount * midRate(fromCurrency, "USD");
+  const mid = midRate(from, to);
+  if (!mid) {
+    res.status(503).json({ error: "no_price", message: "No live price for that pair right now." });
+    return;
+  }
+  const rate = mid * (1 - SPREAD);
+  const toAmount = roundToCurrency(fromAmount * rate, to);
+  const usdVol = fromAmount * usdPrice(from);
   const weekKey = getWeekKey();
   const usage = await weeklyUsage().findOne({ user_id: userId, week_key: weekKey });
   const usedSoFar = usage?.usd_used ?? 0;
   if (usedSoFar + usdVol > WEEKLY_LIMIT_USD) {
-    res.status(400).json({ error: "weekly_limit", message: `Weekly exchange limit of $${WEEKLY_LIMIT_USD} reached.` });
+    res.status(400).json({
+      error: "weekly_limit",
+      message: `This trade is ${roundToCurrency(usdVol, "USD")} USD of notional and you have ${roundToCurrency(WEEKLY_LIMIT_USD - usedSoFar, "USD")} USD left this week.`
+    });
     return;
   }
-  const now = Date.now();
-  const debitResult = await wallets().findOneAndUpdate(
-    { user_id: userId, currency: fromCurrency, balance: { $gte: fromAmount } },
+  const debited = await wallets().findOneAndUpdate(
+    { user_id: userId, currency: from, balance: { $gte: fromAmount } },
     { $inc: { balance: -fromAmount } }
   );
-  if (!debitResult) {
-    res.status(400).json({ error: "insufficient_funds", message: "Insufficient balance (race condition)." });
+  if (!debited) {
+    res.status(409).json({ error: "insufficient_funds", message: "Balance changed while the trade was being placed. Try again." });
     return;
   }
   await wallets().findOneAndUpdate(
-    { user_id: userId, currency: toCurrency },
-    { $inc: { balance: toAmount } }
+    { user_id: userId, currency: to },
+    { $inc: { balance: toAmount } },
+    { upsert: true }
   );
-  const tradeResult = await trades().insertOne({
+  const now = Date.now();
+  const booked = await trades().insertOne({
     user_id: userId,
-    from_currency: fromCurrency,
+    from_currency: from,
     from_amount: fromAmount,
-    to_currency: toCurrency,
+    to_currency: to,
     to_amount: toAmount,
     rate,
     usd_volume: usdVol,
@@ -55601,25 +56951,70 @@ app.post("/api/trades", requireAuth, async (req, res) => {
     { upsert: true }
   );
   res.status(201).json({
-    trade: { id: tradeResult.insertedId.toString(), fromCurrency, toCurrency, fromAmount, toAmount, rate, created_at: now }
+    trade: {
+      id: booked.insertedId.toString(),
+      fromCurrency: from,
+      toCurrency: to,
+      fromAmount,
+      toAmount,
+      rate,
+      mid,
+      usdVolume: usdVol,
+      created_at: now
+    },
+    weeklyUsed: usedSoFar + usdVol,
+    weeklyLimit: WEEKLY_LIMIT_USD
   });
 });
-app.get("/api/quotes", (_req, res) => {
+app.post("/api/assistant", requireAuth, async (req, res) => {
+  const u = req.user;
+  const message = typeof req.body?.message === "string" ? req.body.message : "";
+  const userId = u._id.toString();
+  const [walletRows, usage, tradeCount] = await Promise.all([
+    wallets().find({ user_id: userId }).toArray(),
+    weeklyUsage().findOne({ user_id: userId, week_key: getWeekKey() }),
+    trades().countDocuments({ user_id: userId })
+  ]);
+  const ctx = {
+    name: u.name?.split(" ")[0] ?? "there",
+    country: u.country ?? "Algeria",
+    mainCurrency: u.main_currency ?? "DZD",
+    balances: Object.fromEntries(walletRows.map((w) => [w.currency, w.balance])),
+    weeklyUsedUsd: usage?.usd_used ?? 0,
+    tradeCount
+  };
+  res.json(ask(message, ctx));
+});
+app.get("/api/quotes", (req, res) => {
+  const { base, quote } = req.query;
+  if (base && quote) {
+    if (!isCurrency(base) || !isCurrency(quote)) {
+      res.status(400).json({ error: "invalid_pair" });
+      return;
+    }
+    const q = quoteFor(String(base).toUpperCase(), String(quote).toUpperCase());
+    res.json({ quotes: q ? [q] : [] });
+    return;
+  }
   res.json({ quotes: quotes() });
 });
 app.get("/api/candles", (req, res) => {
   const { base, quote, tf, limit } = req.query;
   if (!isCurrency(base) || !isCurrency(quote)) {
-    res.status(400).json({ error: "invalid_pair" });
+    res.status(400).json({ error: "invalid_pair", message: "base and quote must be supported currency codes." });
     return;
   }
   if (!TIMEFRAMES.includes(tf)) {
-    res.status(400).json({ error: "invalid_tf", message: "tf must be 1m, 1h, or 1d" });
+    res.status(400).json({ error: "invalid_tf", message: `tf must be one of ${TIMEFRAMES.join(", ")}.` });
     return;
   }
-  const n = Math.min(Number(limit ?? 100), 500);
-  const c = pairCandles(base, quote, tf, n);
-  res.json({ candles: c });
+  const n = Math.min(Math.max(Number(limit ?? 120), 2), 500);
+  res.json({
+    candles: pairCandles(String(base).toUpperCase(), String(quote).toUpperCase(), tf, n)
+  });
+});
+app.get("/api/prices", (_req, res) => {
+  res.json({ prices: snapshotPrices() });
 });
 app.get("/api/prices/stream", (req, res) => {
   res.writeHead(200, {
@@ -55632,17 +57027,32 @@ app.get("/api/prices/stream", (req, res) => {
   const remove = addClient(res);
   req.on("close", remove);
 });
-app.get("/api/currencies", (_req, res) => {
-  res.json({ currencies: Object.values(CURRENCY_META), pairs: CHART_PAIRS });
+app.get("/api/health", async (_req, res) => {
+  try {
+    await connectDB();
+  } catch {
+  }
+  const db2 = dbStatus();
+  const durable = db2.durable;
+  res.status(durable ? 200 : 503).json({
+    ok: durable,
+    db: db2,
+    // Loud enough to notice in a deploy log or a smoke test.
+    warning: usingMemoryStore() ? "Running on a non-durable in-memory store. Accounts are lost when the process stops." : void 0,
+    currencies: CURRENCIES.length,
+    countries: COUNTRIES.length,
+    ratesAsOf: RATES_AS_OF
+  });
 });
-app.get("/api/prices", (_req, res) => {
-  res.json({ prices: snapshotPrices() });
-});
-function getWeekKey() {
-  const d = /* @__PURE__ */ new Date();
-  const jan1 = new Date(d.getFullYear(), 0, 1);
-  const week = Math.ceil(((d.getTime() - jan1.getTime()) / 864e5 + jan1.getDay() + 1) / 7);
-  return `${d.getFullYear()}-W${week}`;
+function getWeekKey(d = /* @__PURE__ */ new Date()) {
+  const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const dayNum = (target.getUTCDay() + 6) % 7;
+  target.setUTCDate(target.getUTCDate() - dayNum + 3);
+  const firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
+  const firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
+  const week = 1 + Math.round((target.getTime() - firstThursday.getTime()) / (7 * 864e5));
+  return `${target.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 async function main() {
   if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
@@ -55650,8 +57060,8 @@ async function main() {
       console.log(`[zizz] Server listening on http://localhost:${PORT2}`);
     });
     for (const sig of ["SIGINT", "SIGTERM"]) {
-      process.on(sig, async () => {
-        console.log(`[zizz] Shutting down\u2026`);
+      process.on(sig, () => {
+        console.log("[zizz] Shutting down.");
         server.close();
         stopMarket();
         stopSieveJobs();
@@ -55659,19 +57069,13 @@ async function main() {
       });
     }
   }
-  try {
-    await connectDB();
-  } catch (err) {
-    console.error("[zizz] DB init notice:", err);
-  }
+  await connectDB();
   startMarket();
   resumeSieveJobs();
 }
-if (process.env.VERCEL) {
-  connectDB().catch(console.error);
-}
+if (process.env.VERCEL) connectDB().catch(console.error);
 main().catch((err) => {
-  console.error("[zizz] Fatal startup error:", err);
+  console.error("[zizz] Fatal startup error:", err instanceof Error ? err.message : err);
   if (!process.env.VERCEL) process.exit(1);
 });
 var index_default = app;

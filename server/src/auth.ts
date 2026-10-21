@@ -3,25 +3,64 @@
  * Rewritten for MongoDB — no external deps.
  */
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mkdirSync } from 'node:fs';
 import type { Request, Response, NextFunction } from 'express';
 import { users, type UserDoc } from './db.ts';
 import { ObjectId } from 'mongodb';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dataDir = process.env.ZIZZ_DATA_DIR ?? join(here, '..', 'data');
-mkdirSync(dataDir, { recursive: true });
 const secretFile = join(dataDir, 'jwt.secret');
 
+/** Serverless bundles run from a read-only filesystem; only /tmp is writable. */
+const SERVERLESS = Boolean(process.env.VERCEL ?? process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+/**
+ * Resolve the token signing key.
+ *
+ * The key must come from the environment anywhere the filesystem is read-only or the
+ * process is one of several: a per-instance random key signs tokens that every other
+ * instance rejects, so logins appear to succeed and then bounce on the next request.
+ *
+ * This runs at import time, so it must never throw on a read-only filesystem. Touching
+ * disk unconditionally is what took the whole function down before any handler ran —
+ * the failure surfaced as an opaque 500, which reads like a database outage.
+ */
 function loadSecret(): string {
-  if (process.env.ZIZZ_JWT_SECRET) return process.env.ZIZZ_JWT_SECRET;
-  if (existsSync(secretFile)) return readFileSync(secretFile, 'utf8').trim();
-  const secret = randomBytes(48).toString('hex');
-  writeFileSync(secretFile, secret, { mode: 0o600 });
-  return secret;
+  const fromEnv = process.env.ZIZZ_JWT_SECRET?.trim();
+  if (fromEnv) return fromEnv;
+
+  if (SERVERLESS) {
+    throw new Error(
+      'ZIZZ_JWT_SECRET is required on a serverless deployment. Generate one with ' +
+      '`openssl rand -hex 48` and set it as an environment variable. Without it every ' +
+      'instance would sign tokens with a different key and logins would not survive a request.',
+    );
+  }
+
+  // Local development: persist a key so restarts do not invalidate open sessions.
+  try {
+    if (existsSync(secretFile)) {
+      const saved = readFileSync(secretFile, 'utf8').trim();
+      if (saved) return saved;
+    }
+    const secret = randomBytes(48).toString('hex');
+    mkdirSync(dataDir, { recursive: true });
+    writeFileSync(secretFile, secret, { mode: 0o600 });
+    return secret;
+  } catch (err) {
+    // A read-only or unwritable data dir is not fatal outside production; sessions just
+    // do not survive a restart. Saying so beats a crash at import time.
+    console.warn(
+      `[auth] Could not persist a signing key to ${secretFile}: ` +
+      `${err instanceof Error ? err.message : err}\n` +
+      `[auth] Using a key for this process only. Sessions end when it stops. ` +
+      `Set ZIZZ_JWT_SECRET to make them persist.`,
+    );
+    return randomBytes(48).toString('hex');
+  }
 }
 const SECRET = loadSecret();
 
