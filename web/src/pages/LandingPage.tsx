@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import EarthGlobe from '../components/EarthGlobe';
 import { LogoLockup } from '../components/Logo';
+import { CURRENCY_CODES, RATES_AS_OF, parallelPremiumPct } from '../data/currencies';
+import { COUNTRIES } from '../data/countries';
 import styles from './LandingPage.module.css';
 
 /**
@@ -21,6 +23,12 @@ const BLACK_MARKET_PAIRS = [
   { pair: 'GBP/USD', price: 1.2719, change: -0.11, label: 'Global Spot' },
   { pair: 'USD/CHF', price: 0.8686, change: +0.14, label: 'Global Spot' },
 ];
+
+/** The DZD pairs carried in the hero board, above the fold. */
+const HERO_BOARD = BLACK_MARKET_PAIRS.filter(p => p.pair.endsWith('/DZD')).slice(0, 6);
+
+/** Street premium over the official bank rate, straight from the rate table. */
+const STREET_PREMIUM = parallelPremiumPct('DZD') ?? 0;
 
 const FEATURES = [
   { n: '01', title: 'Black Market Parity', desc: 'Real parallel market valuations (Square Port-Saïd benchmark). Trade at actual market clearing prices rather than fixed bank pegs.' },
@@ -199,11 +207,42 @@ export default function LandingPage() {
                 </div>
                 <div>
                   <div className={styles.fcMeta}>BANK SPREAD</div>
-                  <div className={styles.fcVal} style={{ color: '#fff' }}>+57.2%</div>
+                  {/* Derived, so this cannot drift from the board or the rate table. */}
+                  <div className={styles.fcVal} style={{ color: '#fff' }}>+{STREET_PREMIUM.toFixed(1)}%</div>
                 </div>
               </div>
               <Link to="/register" className={styles.fcButton}>Trade at 245.50 DA</Link>
             </div>
+          </div>
+        </div>
+
+        {/* Live board: fills the space under the hero and puts real prices above the fold. */}
+        <div className={styles.heroBoard}>
+          <div className={styles.boardHead}>
+            <span className={styles.boardTitle}>PARALLEL BOARD</span>
+            <span className={styles.boardLive}>
+              <i className={styles.boardDot} />LIVE · SQUARE PORT-SA&Iuml;D
+            </span>
+          </div>
+          <div className={styles.boardGrid}>
+            {HERO_BOARD.map(p => (
+              <Link to="/register" key={p.pair} className={styles.boardTile}>
+                <span className={styles.boardPair}>{p.pair}</span>
+                <span className={styles.boardPrice}>{p.price.toFixed(2)}</span>
+                <span className={p.change >= 0 ? styles.boardUp : styles.boardDown}>
+                  {p.change >= 0 ? '+' : ''}{p.change.toFixed(2)}%
+                </span>
+              </Link>
+            ))}
+          </div>
+          <div className={styles.boardFoot}>
+            <span><strong>{CURRENCY_CODES.length}</strong> currencies</span>
+            <span className={styles.boardSep} />
+            <span><strong>{COUNTRIES.length}</strong> countries</span>
+            <span className={styles.boardSep} />
+            <span>street over bank <strong>+{STREET_PREMIUM.toFixed(1)}%</strong></span>
+            <span className={styles.boardSep} />
+            <span>rates as of <strong>{RATES_AS_OF}</strong></span>
           </div>
         </div>
       </section>

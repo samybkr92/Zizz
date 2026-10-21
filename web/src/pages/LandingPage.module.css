@@ -156,6 +156,13 @@
   gap: 60px;
   align-items: center;
 }
+
+/* On a wide display the 1240px cap left most of the viewport empty either side.
+   Let the hero and board use more of it rather than stranding the content. */
+@media (min-width: 1600px) {
+  .hero { max-width: 1440px; }
+  .heroInner { grid-template-columns: 1fr 560px; gap: 80px; }
+}
 .heroLeft { display: flex; flex-direction: column; }
 .heroPre {
   font-size: 11px;
@@ -223,6 +230,117 @@
   font-family: var(--font-mono);
 }
 .heroMetricLabel { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; color: #444; text-transform: uppercase; }
+
+/* ── Hero live board ───────────────────────────────────────────────
+   Fills the band under the hero grid and lifts real prices above the fold. */
+.heroBoard {
+  margin: 64px auto 0;
+  border: 1px solid #1a1a1a;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #0b0b0b 0%, #070707 100%);
+  overflow: hidden;
+}
+.boardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #161616;
+}
+.boardTitle {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #555;
+  font-family: var(--font-mono);
+}
+.boardLive {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #666;
+  font-family: var(--font-mono);
+}
+.boardDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  animation: boardPulse 2s ease-in-out infinite;
+}
+@keyframes boardPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+.boardGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.boardTile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  text-decoration: none;
+  border-right: 1px solid #161616;
+  transition: background 0.15s;
+}
+.boardTile:last-child { border-right: none; }
+.boardTile:hover { background: #101010; }
+.boardPair {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #666;
+  font-family: var(--font-mono);
+}
+.boardPrice {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #fff;
+  font-family: var(--font-mono);
+}
+.boardUp, .boardDown {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.boardUp { color: #9b9b9b; }
+.boardDown { color: #5a5a5a; }
+
+.boardFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 13px 20px;
+  border-top: 1px solid #161616;
+  background: #050505;
+  font-size: 11px;
+  color: #555;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.boardFoot strong { color: #ccc; font-weight: 700; }
+.boardSep { width: 1px; height: 11px; background: #222; }
+
+@media (max-width: 1000px) {
+  .boardGrid { grid-template-columns: repeat(3, 1fr); }
+  .boardTile:nth-child(3n) { border-right: none; }
+  .boardTile:nth-child(-n+3) { border-bottom: 1px solid #161616; }
+}
+@media (max-width: 600px) {
+  .heroBoard { margin-top: 40px; }
+  .boardGrid { grid-template-columns: repeat(2, 1fr); }
+  .boardTile { padding: 16px; }
+  .boardTile:nth-child(3n) { border-right: 1px solid #161616; }
+  .boardTile:nth-child(2n) { border-right: none; }
+  .boardTile:nth-child(-n+4) { border-bottom: 1px solid #161616; }
+  .boardPrice { font-size: 18px; }
+  .boardFoot { gap: 10px; font-size: 10px; }
+}
 
 /* ── Hero right with Big Earth Globe + Floating Live Card ── */
 .heroRight {
