@@ -134,10 +134,16 @@ export default function EarthGlobe() {
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (rect.width <= 0 || rect.height <= 0) return; // not laid out yet
       width = rect.width;
       height = rect.height;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const w = Math.round(width * dpr);
+      const h = Math.round(height * dpr);
+      // Reassigning canvas.width clears the bitmap, so skip it when nothing changed.
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
@@ -286,6 +292,11 @@ export default function EarthGlobe() {
     const touchMove = (e: TouchEvent) => { if (e.touches[0]) onMove(e.touches[0].clientX); };
 
     resize();
+    // The hero box settles after mount (fonts load, the grid resolves), and that fires no
+    // window resize. Watching only the window left the bitmap at its first-measured aspect
+    // while CSS stretched it to the final box, which is what turned the sphere into an egg.
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
     window.addEventListener('resize', resize);
     canvas.addEventListener('mousedown', mouseDown);
     window.addEventListener('mousemove', mouseMove);
@@ -297,6 +308,7 @@ export default function EarthGlobe() {
 
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('mousedown', mouseDown);
       window.removeEventListener('mousemove', mouseMove);
