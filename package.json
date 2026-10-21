@@ -3,19 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Zizz — Lightning-fast currency exchange & trading platform.",
+  "description": "Zizz \u2014 Lightning-fast currency exchange & trading platform.",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix web install",
-    "dev":         "concurrently -n api,web -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix web run dev\"",
-    "build":       "npm --prefix web run build && ./web/node_modules/.bin/esbuild server/src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/index.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
-    "bundle:api":  "./web/node_modules/.bin/esbuild server/src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/index.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
-    "start":       "npm --prefix server run start",
-  "check:mongo": "node --env-file-if-exists=.env.local --env-file-if-exists=server/.env.local scripts/check-mongo.mjs",
-    "test":        "npm --prefix server run test",
-    "typecheck":   "npm --prefix server run typecheck && npm --prefix web run typecheck"
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix web run dev\"",
+    "build": "npm --prefix web run build && esbuild server/src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/index.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
+    "bundle:api": "esbuild server/src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/index.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
+    "start": "npm --prefix server run start",
+    "check:mongo": "node --env-file-if-exists=.env.local --env-file-if-exists=server/.env.local scripts/check-mongo.mjs",
+    "test": "npm --prefix server run test",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix web run typecheck"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "esbuild": "^0.28.2"
   },
   "workspaces": [
     "server",
