@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import EarthGlobe from '../components/EarthGlobe';
 import { LogoLockup } from '../components/Logo';
-import { CURRENCY_CODES, RATES_AS_OF, parallelPremiumPct } from '../data/currencies';
+import { CURRENCY_CODES, CURRENCY_TABLE, RATES_AS_OF, parallelPremiumPct } from '../data/currencies';
 import { COUNTRIES } from '../data/countries';
 import styles from './LandingPage.module.css';
 
@@ -29,6 +29,14 @@ const HERO_BOARD = BLACK_MARKET_PAIRS.filter(p => p.pair.endsWith('/DZD')).slice
 
 /** Street premium over the official bank rate, straight from the rate table. */
 const STREET_PREMIUM = parallelPremiumPct('DZD') ?? 0;
+
+/** Worked example behind the premium, derived so it cannot contradict the table. */
+const SPREAD_SAMPLE_USD = 1000;
+const DZD_OFFICIAL_PER_USD = CURRENCY_TABLE['DZD']?.officialUnitsPerUsd ?? 0;
+const DZD_STREET_PER_USD = CURRENCY_TABLE['DZD']?.unitsPerUsd ?? 0;
+const BANK_DA = SPREAD_SAMPLE_USD * DZD_OFFICIAL_PER_USD;
+const STREET_DA = SPREAD_SAMPLE_USD * DZD_STREET_PER_USD;
+const da = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
 const FEATURES = [
   { n: '01', title: 'Black Market Parity', desc: 'Real parallel market valuations (Square Port-Saïd benchmark). Trade at actual market clearing prices rather than fixed bank pegs.' },
@@ -266,6 +274,51 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Bank vs street ── */}
+      <section className={styles.spread} id="spread">
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <p className={styles.sectionPre}>THE GAP</p>
+            <h2 className={styles.sectionH2}>What the official rate costs you.</h2>
+          </div>
+          <div className={styles.spreadGrid}>
+            <div className={styles.spreadCard}>
+              <span className={styles.spreadLabel}>OFFICIAL BANK RATE</span>
+              <span className={styles.spreadRate}>{DZD_OFFICIAL_PER_USD.toFixed(2)} DA / $</span>
+              <div className={styles.spreadBarTrack}>
+                <div
+                  className={styles.spreadBarDim}
+                  style={{ width: `${(BANK_DA / STREET_DA) * 100}%` }}
+                />
+              </div>
+              <span className={styles.spreadOut}>{da(BANK_DA)} DA</span>
+              <span className={styles.spreadFoot}>for ${da(SPREAD_SAMPLE_USD)}</span>
+            </div>
+
+            <div className={`${styles.spreadCard} ${styles.spreadCardLive}`}>
+              <span className={styles.spreadLabel}>SQUARE STREET RATE</span>
+              <span className={styles.spreadRate}>{DZD_STREET_PER_USD.toFixed(2)} DA / $</span>
+              <div className={styles.spreadBarTrack}>
+                <div className={styles.spreadBarLive} style={{ width: '100%' }} />
+              </div>
+              <span className={styles.spreadOut}>{da(STREET_DA)} DA</span>
+              <span className={styles.spreadFoot}>for ${da(SPREAD_SAMPLE_USD)}</span>
+            </div>
+
+            <div className={styles.spreadDelta}>
+              <span className={styles.spreadLabel}>YOU LOSE AT THE BANK</span>
+              <span className={styles.spreadDeltaVal}>{da(STREET_DA - BANK_DA)} DA</span>
+              <span className={styles.spreadDeltaPct}>+{STREET_PREMIUM.toFixed(1)}% more on the street</span>
+              <p className={styles.spreadNote}>
+                On every ${da(SPREAD_SAMPLE_USD)} exchanged. Zizz quotes the street side, so the
+                gap stays with you instead of the counter.
+              </p>
+              <Link to="/register" className={styles.btnPrimary}>Open Account</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Process ── */}
       <section className={styles.process} id="how">
         <div className={styles.container}>
@@ -346,6 +399,24 @@ export default function LandingPage() {
               Create your account in seconds. Select your country and start with 100,000 DA purchasing power equivalent on your virtual card.
             </p>
             <Link to="/register" className={styles.btnPrimary}>Create Free Account</Link>
+            <div className={styles.ctaStats}>
+              <div className={styles.ctaStat}>
+                <span className={styles.ctaStatVal}>{CURRENCY_CODES.length}</span>
+                <span className={styles.ctaStatLabel}>CURRENCIES QUOTED</span>
+              </div>
+              <div className={styles.ctaStat}>
+                <span className={styles.ctaStatVal}>{COUNTRIES.length}</span>
+                <span className={styles.ctaStatLabel}>COUNTRIES SUPPORTED</span>
+              </div>
+              <div className={styles.ctaStat}>
+                <span className={styles.ctaStatVal}>+{STREET_PREMIUM.toFixed(1)}%</span>
+                <span className={styles.ctaStatLabel}>STREET OVER BANK</span>
+              </div>
+              <div className={styles.ctaStat}>
+                <span className={styles.ctaStatVal}>100k</span>
+                <span className={styles.ctaStatLabel}>DA STARTING CREDIT</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -353,11 +424,45 @@ export default function LandingPage() {
       {/* ── Footer ── */}
       <footer className={styles.footer}>
         <div className={styles.container}>
+          <div className={styles.footerTop}>
+            <div className={styles.footerBrand}>
+              <LogoLockup />
+              <p className={styles.footerTag}>
+                Parallel currency exchange priced at Square Port-Sa&iuml;d street benchmarks,
+                never at official bank pegs.
+              </p>
+            </div>
+            <div className={styles.footerCols}>
+              <div className={styles.footerCol}>
+                <span className={styles.footerColTitle}>PLATFORM</span>
+                <a href="#features">Features</a>
+                <a href="#how">How it works</a>
+                <a href="#rates">Parallel markets</a>
+              </div>
+              <div className={styles.footerCol}>
+                <span className={styles.footerColTitle}>ACCOUNT</span>
+                <Link to="/register">Open account</Link>
+                <Link to="/login">Enter terminal</Link>
+              </div>
+              <div className={styles.footerCol}>
+                <span className={styles.footerColTitle}>MARKETS</span>
+                {HERO_BOARD.slice(0, 3).map(p => (
+                  <Link to="/register" key={p.pair}>{p.pair}</Link>
+                ))}
+              </div>
+              <div className={styles.footerCol}>
+                <span className={styles.footerColTitle}>BENCHMARK</span>
+                <span className={styles.footerMeta}>Square Port-Sa&iuml;d</span>
+                <span className={styles.footerMeta}>Rates as of {RATES_AS_OF}</span>
+                <span className={styles.footerMeta}>{CURRENCY_CODES.length} currencies</span>
+              </div>
+            </div>
+          </div>
           <div className={styles.footerInner}>
-            <LogoLockup />
             <p className={styles.footerNote}>
               © {new Date().getFullYear()} Zizz — Parallel exchange platform. All street rates calibrated to Square Port-Saïd benchmarks.
             </p>
+            <p className={styles.footerNote}>Demo platform. Not a licensed money service business.</p>
           </div>
         </div>
       </footer>
