@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useMarket, fetchCandles, type Candle } from '../hooks/useMarket';
 import CandleChart from '../components/CandleChart';
+import PairStats from '../components/PairStats';
+import MoversCard from '../components/MoversCard';
 import CurrencyPicker from '../components/CurrencyPicker';
 import MarketDesk from '../components/MarketDesk';
 import TradePanel from '../components/TradePanel';
@@ -244,6 +246,11 @@ export default function Dashboard() {
                   onSell={code => seedTrade(code)}
                   onChart={code => openChart(code === 'DZD' ? 'EUR' : code, code === 'DZD' ? 'DZD' : main)}
                 />
+                <MoversCard
+                  quotes={market.quotes}
+                  ready={market.ready}
+                  onPick={(base, quote) => openChart(base, quote)}
+                />
               </div>
             </div>
           )}
@@ -280,6 +287,17 @@ export default function Dashboard() {
                     <IconSwap size={14} /> Trade {chartQuote} into {chartBase}
                   </button>
                 </section>
+
+                {!chartLoading && (
+                  <PairStats
+                    base={chartBase}
+                    quote={chartQuote}
+                    candles={candles}
+                    quoteData={market.quotes.find(q => q.base === chartBase && q.quote === chartQuote)}
+                    timeframe={timeframe}
+                    onTrade={() => seedTrade(chartQuote, chartBase)}
+                  />
+                )}
               </div>
 
               <div className={styles.colRight}>
@@ -297,6 +315,8 @@ export default function Dashboard() {
             <ActivityView
               trades={market.trades}
               quotes={market.quotes}
+              wallets={market.wallets}
+              totalUsd={market.totals.usd}
               weeklyUsed={market.weeklyUsed}
               weeklyLimit={market.weeklyLimit}
               ready={market.ready}

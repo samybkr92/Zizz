@@ -199,6 +199,17 @@ let _resolved = false;
 /** Shared across callers so concurrent requests open one connection, not many. */
 let _connecting: Promise<Db | null> | null = null;
 
+/**
+ * When the last attempt failed, and how long to wait before trying again.
+ *
+ * The /api gate settles the connection on every request. Without this, a cluster that is
+ * down costs each request a full serverSelectionTimeoutMS before it can answer — 15s per
+ * request, in series, for as long as the outage lasts. Failing fast between attempts
+ * keeps the 503 immediate while still recovering on its own once the cluster returns.
+ */
+let _lastFailAt = 0;
+const RETRY_COOLDOWN_MS = 10_000;
+
 /** Serverless instances are short-lived and numerous; pools and timeouts differ there. */
 const SERVERLESS = Boolean(process.env.VERCEL ?? process.env.AWS_LAMBDA_FUNCTION_NAME);
 
@@ -328,6 +339,12 @@ export async function connectDB(): Promise<Db | null> {
   if (_db) return _db;
   if (_connecting) return _connecting;
 
+  // Still inside the cooldown from a recent failure: answer now rather than stalling.
+  if (_lastFailAt && Date.now() - _lastFailAt < RETRY_COOLDOWN_MS) {
+    if (REQUIRE_MONGO) throw new Error(`mongodb_unavailable: ${_lastError ?? 'connection failed'}`);
+    return null;
+  }
+
   _connecting = (async () => {
     try {
       const problem = describeUriProblem();
@@ -356,6 +373,7 @@ export async function connectDB(): Promise<Db | null> {
       _resolved = true;
       _lastError = null;
       _lastHint = null;
+      _lastFailAt = 0;
       console.log(`[db] Connected to MongoDB: ${DB_NAME}`);
       return _db;
     } catch (err: any) {
@@ -363,6 +381,7 @@ export async function connectDB(): Promise<Db | null> {
       _client = null;
       _db = null;
       _resolved = true;
+      _lastFailAt = Date.now();
 
       // Falling back silently is how accounts disappear: the API keeps answering,
       // registrations appear to succeed, and everything is lost on the next restart.

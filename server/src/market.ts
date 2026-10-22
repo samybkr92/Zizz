@@ -118,7 +118,19 @@ export function pairCandles(base: Currency, quote: Currency, tf: Timeframe, limi
   for (const c of a ?? []) byBucket.set(c.time, { ...(byBucket.get(c.time) ?? {}), a: c });
   for (const c of b ?? []) byBucket.set(c.time, { ...(byBucket.get(c.time) ?? {}), b: c });
 
-  const buckets = [...byBucket.keys()].sort((x, y) => x - y).slice(-limit);
+  // A bucket is only a real cross when both legs have a candle in it. Substituting the
+  // unit candle for a missing leg invents a price on the wrong scale — EUR/DZD came out
+  // at ~1.08 instead of ~245 for any bucket DZD had not reached yet, which poisoned both
+  // the chart and the 24h change derived from it.
+  const needA = base !== 'USD';
+  const needB = quote !== 'USD';
+  const buckets = [...byBucket.keys()]
+    .filter(t => {
+      const e = byBucket.get(t)!;
+      return (!needA || e.a) && (!needB || e.b);
+    })
+    .sort((x, y) => x - y)
+    .slice(-limit);
   return buckets.map(time => {
     const { a: av = unit, b: bv = unit } = byBucket.get(time)!;
     return {
@@ -143,8 +155,10 @@ export function buildQuote(base: Currency, quote: Currency): PairQuote {
   const hourly = pairCandles(base, quote, '1h', 25);
   const daily = pairCandles(base, quote, '1d', 2);
   const price = midRate(base, quote);
-  const ref = hourly.length >= 2 ? hourly[hourly.length - 2].close : price;
-  const change24h = ref === 0 ? 0 : (price / ref - 1) * 100;
+  // 24h means 24h: the oldest close in the 25-bucket hourly window, not the previous
+  // hour. With fewer than two buckets there is no day to compare against yet.
+  const ref = hourly.length >= 2 ? hourly[0].close : 0;
+  const change24h = ref > 0 && Number.isFinite(ref) ? (price / ref - 1) * 100 : 0;
   const day = daily.length ? daily[daily.length - 1] : null;
   return {
     pair: `${base}/${quote}`, base, quote, price, change24h,

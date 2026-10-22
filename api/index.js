@@ -56268,6 +56268,8 @@ var memCandles = new InMemoryCollection();
 var memSieveScrapes = new InMemoryCollection();
 var _resolved = false;
 var _connecting = null;
+var _lastFailAt = 0;
+var RETRY_COOLDOWN_MS = 1e4;
 var SERVERLESS = Boolean(process.env.VERCEL ?? process.env.AWS_LAMBDA_FUNCTION_NAME);
 var REQUIRE_MONGO = process.env.ZIZZ_REQUIRE_MONGO === "1" || process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
 function usingMemoryStore() {
@@ -56342,6 +56344,10 @@ function describeUriProblem(uri = MONGO_URI, raw = RAW_URI) {
 async function connectDB() {
   if (_db) return _db;
   if (_connecting) return _connecting;
+  if (_lastFailAt && Date.now() - _lastFailAt < RETRY_COOLDOWN_MS) {
+    if (REQUIRE_MONGO) throw new Error(`mongodb_unavailable: ${_lastError ?? "connection failed"}`);
+    return null;
+  }
   _connecting = (async () => {
     try {
       const problem = describeUriProblem();
@@ -56367,6 +56373,7 @@ async function connectDB() {
       _resolved = true;
       _lastError = null;
       _lastHint = null;
+      _lastFailAt = 0;
       console.log(`[db] Connected to MongoDB: ${DB_NAME}`);
       return _db;
     } catch (err) {
@@ -56377,6 +56384,7 @@ async function connectDB() {
       _client = null;
       _db = null;
       _resolved = true;
+      _lastFailAt = Date.now();
       const hint = explainConnectionError(err);
       _lastError = err?.message ?? String(err);
       _lastHint = hint;
@@ -56943,7 +56951,12 @@ function pairCandles(base, quote, tf, limit) {
   const byBucket = /* @__PURE__ */ new Map();
   for (const c of a ?? []) byBucket.set(c.time, { ...byBucket.get(c.time) ?? {}, a: c });
   for (const c of b ?? []) byBucket.set(c.time, { ...byBucket.get(c.time) ?? {}, b: c });
-  const buckets = [...byBucket.keys()].sort((x, y) => x - y).slice(-limit);
+  const needA = base !== "USD";
+  const needB = quote !== "USD";
+  const buckets = [...byBucket.keys()].filter((t) => {
+    const e = byBucket.get(t);
+    return (!needA || e.a) && (!needB || e.b);
+  }).sort((x, y) => x - y).slice(-limit);
   return buckets.map((time) => {
     const { a: av = unit, b: bv = unit } = byBucket.get(time);
     return {
@@ -56961,8 +56974,8 @@ function buildQuote(base, quote) {
   const hourly = pairCandles(base, quote, "1h", 25);
   const daily = pairCandles(base, quote, "1d", 2);
   const price = midRate(base, quote);
-  const ref = hourly.length >= 2 ? hourly[hourly.length - 2].close : price;
-  const change24h = ref === 0 ? 0 : (price / ref - 1) * 100;
+  const ref = hourly.length >= 2 ? hourly[0].close : 0;
+  const change24h = ref > 0 && Number.isFinite(ref) ? (price / ref - 1) * 100 : 0;
   const day = daily.length ? daily[daily.length - 1] : null;
   return {
     pair: `${base}/${quote}`,

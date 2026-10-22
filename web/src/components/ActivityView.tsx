@@ -1,14 +1,16 @@
-import type { Quote, Trade } from '../hooks/useMarket';
+import type { Quote, Trade, Wallet } from '../hooks/useMarket';
 import { amount as fmtAmount, dateTimeOf, num, pct, rate as fmtRate } from '../utils/format';
 import { IconMarkets } from './Icons';
 import styles from './ActivityView.module.css';
 
 /** Trade history and the weekly allowance, both read from the account's real records. */
 export default function ActivityView({
-  trades, quotes, weeklyUsed, weeklyLimit, ready, onChart,
+  trades, quotes, wallets, totalUsd, weeklyUsed, weeklyLimit, ready, onChart,
 }: {
   trades: Trade[];
   quotes: Quote[];
+  wallets: Wallet[];
+  totalUsd: number;
   weeklyUsed: number;
   weeklyLimit: number;
   ready: boolean;
@@ -17,8 +19,70 @@ export default function ActivityView({
   const share = weeklyLimit > 0 ? Math.min(100, (weeklyUsed / weeklyLimit) * 100) : 0;
   const volume = trades.reduce((sum, t) => sum + t.usd_volume, 0);
 
+  // Holdings that actually carry a balance, largest first, with their share of the book.
+  const funded = wallets
+    .filter(w => w.balance > 0)
+    .sort((a, b) => b.usd_value - a.usd_value);
+  const bookUsd = funded.reduce((sum, w) => sum + w.usd_value, 0) || totalUsd || 1;
+  const biggest = funded[0];
+  const lastFill = trades[0];
+  const avgFill = trades.length ? volume / trades.length : 0;
+
   return (
     <div className={styles.grid}>
+      <section className={styles.summaryCard}>
+        <header className={styles.head}>
+          <h2 className={styles.title}>Account summary</h2>
+          <span className={styles.count}>{funded.length} funded of {wallets.length}</span>
+        </header>
+        <div className={styles.sumGrid}>
+          <Sum label="BOOK VALUE" value={`${num(totalUsd, 2)}`} unit="USD" />
+          <Sum label="FILLS" value={num(trades.length, 0)} unit={trades.length === 1 ? 'trade' : 'trades'} />
+          <Sum label="LIFETIME VOLUME" value={num(volume, 2)} unit="USD" />
+          <Sum label="AVERAGE FILL" value={num(avgFill, 2)} unit="USD" />
+          <Sum
+            label="LARGEST HOLDING"
+            value={biggest ? biggest.currency : '—'}
+            unit={biggest ? `${fmtAmount(biggest.balance, biggest.currency)}` : 'none yet'}
+          />
+          <Sum
+            label="LAST FILL"
+            value={lastFill ? `${lastFill.from_currency}→${lastFill.to_currency}` : '—'}
+            unit={lastFill ? dateTimeOf(lastFill.created_at) : 'no trades yet'}
+          />
+        </div>
+      </section>
+
+      <section className={styles.card}>
+        <header className={styles.head}>
+          <h2 className={styles.title}>Holdings</h2>
+          <span className={styles.count}>by USD value</span>
+        </header>
+        {funded.length === 0 && (
+          <p className={styles.muted}>No funded wallets yet.</p>
+        )}
+        {funded.length > 0 && (
+          <ul className={styles.allocList}>
+            {funded.map(w => {
+              const sharePct = (w.usd_value / bookUsd) * 100;
+              return (
+                <li key={w.currency} className={styles.allocRow}>
+                  <div className={styles.allocTop}>
+                    <span className={styles.allocCode}>{w.currency}</span>
+                    <span className={styles.allocName}>{w.name}</span>
+                    <span className={styles.allocVal}>{fmtAmount(w.balance, w.currency)}</span>
+                    <span className={styles.allocPct}>{num(sharePct, 1)}%</span>
+                  </div>
+                  <div className={styles.allocTrack}>
+                    <div className={styles.allocFill} style={{ width: `${Math.max(1, sharePct)}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
       <section className={styles.card}>
         <header className={styles.head}>
           <h2 className={styles.title}>Trade history</h2>
@@ -94,6 +158,16 @@ export default function ActivityView({
           </ul>
         </section>
       </div>
+    </div>
+  );
+}
+
+function Sum({ label, value, unit }: { label: string; value: string; unit: string }) {
+  return (
+    <div className={styles.sumCell}>
+      <span className={styles.sumLabel}>{label}</span>
+      <span className={styles.sumVal}>{value}</span>
+      <span className={styles.sumUnit}>{unit}</span>
     </div>
   );
 }
