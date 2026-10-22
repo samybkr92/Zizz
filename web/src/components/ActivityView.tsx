@@ -28,6 +28,24 @@ export default function ActivityView({
   const lastFill = trades[0];
   const avgFill = trades.length ? volume / trades.length : 0;
 
+  // Where the volume actually went, netted per currency across every fill.
+  const flows = (() => {
+    const map = new Map<string, { code: string; inUsd: number; outUsd: number; fills: number }>();
+    for (const t of trades) {
+      // usd_volume is the notional of the whole fill, so it applies to both legs.
+      const touch = (code: string, dir: 'in' | 'out') => {
+        const e = map.get(code) ?? { code, inUsd: 0, outUsd: 0, fills: 0 };
+        if (dir === 'in') e.inUsd += t.usd_volume; else e.outUsd += t.usd_volume;
+        e.fills += 1;
+        map.set(code, e);
+      };
+      touch(t.to_currency, 'in');
+      touch(t.from_currency, 'out');
+    }
+    return [...map.values()].sort((a, b) => (b.inUsd + b.outUsd) - (a.inUsd + a.outUsd));
+  })();
+  const flowMax = Math.max(1, ...flows.map(f => f.inUsd + f.outUsd));
+
   /** Download the fills as CSV, built in the browser from the records already loaded. */
   function exportCsv() {
     const head = ['executed_at', 'from_currency', 'from_amount', 'to_currency', 'to_amount', 'rate', 'usd_volume'];
@@ -51,6 +69,7 @@ export default function ActivityView({
 
   return (
     <div className={styles.grid}>
+      <div className={styles.mainCol}>
       <section className={styles.summaryCard}>
         <header className={styles.head}>
           <h2 className={styles.title}>Account summary</h2>
@@ -74,33 +93,42 @@ export default function ActivityView({
         </div>
       </section>
 
+
       <section className={styles.card}>
         <header className={styles.head}>
-          <h2 className={styles.title}>Holdings</h2>
-          <span className={styles.count}>by USD value</span>
+          <h2 className={styles.title}>Currency flow</h2>
+          <span className={styles.count}>by USD notional</span>
         </header>
-        {funded.length === 0 && (
-          <p className={styles.muted}>No funded wallets yet.</p>
+        {flows.length === 0 && (
+          <p className={styles.muted}>Nothing routed yet. Flow appears once you trade.</p>
         )}
-        {funded.length > 0 && (
-          <ul className={styles.allocList}>
-            {funded.map(w => {
-              const sharePct = (w.usd_value / bookUsd) * 100;
-              return (
-                <li key={w.currency} className={styles.allocRow}>
-                  <div className={styles.allocTop}>
-                    <span className={styles.allocCode}>{w.currency}</span>
-                    <span className={styles.allocName}>{w.name}</span>
-                    <span className={styles.allocVal}>{fmtAmount(w.balance, w.currency)}</span>
-                    <span className={styles.allocPct}>{num(sharePct, 1)}%</span>
-                  </div>
-                  <div className={styles.allocTrack}>
-                    <div className={styles.allocFill} style={{ width: `${Math.max(1, sharePct)}%` }} />
-                  </div>
-                </li>
-              );
-            })}
+        {flows.length > 0 && (
+          <ul className={styles.flowList}>
+            {flows.map(f => (
+              <li key={f.code} className={styles.flowRow}>
+                <span className={styles.flowCode}>{f.code}</span>
+                <span className={styles.flowBars}>
+                  <span
+                    className={styles.flowOut}
+                    style={{ width: `${(f.outUsd / flowMax) * 100}%` }}
+                    title={`Out ${num(f.outUsd, 2)} USD`}
+                  />
+                  <span
+                    className={styles.flowIn}
+                    style={{ width: `${(f.inUsd / flowMax) * 100}%` }}
+                    title={`In ${num(f.inUsd, 2)} USD`}
+                  />
+                </span>
+                <span className={styles.flowNum}>{num(f.inUsd + f.outUsd, 2)}</span>
+              </li>
+            ))}
           </ul>
+        )}
+        {flows.length > 0 && (
+          <div className={styles.flowKey}>
+            <span><i className={styles.keyOut} /> sold</span>
+            <span><i className={styles.keyIn} /> bought</span>
+          </div>
         )}
       </section>
 
@@ -149,7 +177,38 @@ export default function ActivityView({
         )}
       </section>
 
+      </div>
+
       <div className={styles.side}>
+        <section className={styles.card}>
+        <header className={styles.head}>
+          <h2 className={styles.title}>Holdings</h2>
+          <span className={styles.count}>by USD value</span>
+        </header>
+        {funded.length === 0 && (
+          <p className={styles.muted}>No funded wallets yet.</p>
+        )}
+        {funded.length > 0 && (
+          <ul className={styles.allocList}>
+            {funded.map(w => {
+              const sharePct = (w.usd_value / bookUsd) * 100;
+              return (
+                <li key={w.currency} className={styles.allocRow}>
+                  <div className={styles.allocTop}>
+                    <span className={styles.allocCode}>{w.currency}</span>
+                    <span className={styles.allocName}>{w.name}</span>
+                    <span className={styles.allocVal}>{fmtAmount(w.balance, w.currency)}</span>
+                    <span className={styles.allocPct}>{num(sharePct, 1)}%</span>
+                  </div>
+                  <div className={styles.allocTrack}>
+                    <div className={styles.allocFill} style={{ width: `${Math.max(1, sharePct)}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        </section>
         <section className={styles.card}>
           <h2 className={styles.title}>Weekly allowance</h2>
           <div className={styles.meterValue}>

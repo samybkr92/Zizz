@@ -1,6 +1,7 @@
 .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 1000px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 
+.mainCol { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
 .card {
@@ -112,3 +113,20 @@
   color: var(--text-muted); font-family: inherit; font-size: 11px; cursor: pointer;
 }
 .export:hover { background: #fff; color: #000; border-color: #fff; }
+
+/* ── Currency flow ── */
+.flowList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.flowRow { display: grid; grid-template-columns: 52px minmax(0, 1fr) 84px; gap: 10px; align-items: center; }
+.flowCode { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text); }
+.flowBars { display: flex; height: 8px; border-radius: 4px; background: var(--bg-input); overflow: hidden; }
+.flowOut { display: block; height: 100%; background: #2f2f2f; }
+.flowIn  { display: block; height: 100%; background: #6e6e6e; }
+.flowNum { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); text-align: right; }
+.flowKey {
+  display: flex; gap: 16px; padding-top: 2px;
+  font-family: var(--font-mono); font-size: 10px; color: var(--text-dim);
+}
+.flowKey span { display: inline-flex; align-items: center; gap: 6px; }
+.keyOut, .keyIn { width: 10px; height: 8px; border-radius: 2px; display: inline-block; }
+.keyOut { background: #2f2f2f; }
+.keyIn  { background: #6e6e6e; }

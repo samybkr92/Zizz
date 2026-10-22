@@ -7,6 +7,8 @@ import PairStats from '../components/PairStats';
 import MoversCard from '../components/MoversCard';
 import ConverterPanel from '../components/ConverterPanel';
 import AlertsPanel from '../components/AlertsPanel';
+import DeskRail from '../components/DeskRail';
+import PremiumBoard from '../components/PremiumBoard';
 import { useAlerts } from '../hooks/useAlerts';
 import CurrencyPicker from '../components/CurrencyPicker';
 import MarketDesk from '../components/MarketDesk';
@@ -53,6 +55,7 @@ export default function Dashboard() {
   const [search, setSearch] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [tradeSeed, setTradeSeed] = useState<{ from?: string; to?: string; amount?: number }>({});
+  const [deskPrompt, setDeskPrompt] = useState<string | null>(null);
 
   const mainWallet = market.wallets.find(w => w.currency === main);
 
@@ -340,6 +343,11 @@ export default function Dashboard() {
                   ready={market.ready}
                   onPick={code => openChart(code === 'DZD' ? 'EUR' : code, code === 'DZD' ? 'DZD' : chartQuote)}
                 />
+                <PremiumBoard
+                  rates={market.rates}
+                  mainCurrency={main}
+                  onPick={code => openChart(code, 'DZD')}
+                />
               </div>
             </div>
           )}
@@ -358,17 +366,28 @@ export default function Dashboard() {
           )}
 
           {view === 'desk' && (
-            <section className={`${styles.card} ${styles.deskCard}`}>
-              <h2 className={styles.cardTitle}>Market desk</h2>
-              <MarketDesk
-                token={token}
+            <div className={styles.deskLayout}>
+              <section className={`${styles.card} ${styles.deskCard}`}>
+                <h2 className={styles.cardTitle}>Market desk</h2>
+                <MarketDesk
+                  token={token}
+                  mainCurrency={main}
+                  pendingPrompt={deskPrompt}
+                  onPromptConsumed={() => setDeskPrompt(null)}
+                  onAction={action => {
+                    if (action.type === 'chart' && action.from && action.to) openChart(action.from, action.to);
+                    else seedTrade(action.from, action.to, action.amount);
+                  }}
+                />
+              </section>
+              <DeskRail
+                wallets={market.wallets}
+                rates={market.rates}
+                totalUsd={market.totals.usd}
                 mainCurrency={main}
-                onAction={action => {
-                  if (action.type === 'chart' && action.from && action.to) openChart(action.from, action.to);
-                  else seedTrade(action.from, action.to, action.amount);
-                }}
+                onAsk={q => setDeskPrompt(q)}
               />
-            </section>
+            </div>
           )}
         </main>
 

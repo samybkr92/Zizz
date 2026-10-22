@@ -247,3 +247,10 @@
   margin-top: 3px; font-family: var(--font-mono); font-size: 11px;
   color: var(--text-dim); line-height: 1.55; word-break: break-word;
 }
+
+/* Desk sits beside its context rail: the chat alone left most of the width empty. */
+.deskLayout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px; align-items: start;
+}
+@media (max-width: 1080px) { .deskLayout { grid-template-columns: minmax(0, 1fr); } }

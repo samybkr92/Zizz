@@ -37,11 +37,14 @@ const OPENING = [
 ].join('\n');
 
 export default function MarketDesk({
-  token, mainCurrency, onAction,
+  token, mainCurrency, onAction, pendingPrompt, onPromptConsumed,
 }: {
   token: string | null;
   mainCurrency: string;
   onAction: (action: DeskAction) => void;
+  /** A question raised from outside the thread, e.g. the context rail. */
+  pendingPrompt?: string | null;
+  onPromptConsumed?: () => void;
 }) {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -58,6 +61,15 @@ export default function MarketDesk({
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, thinking]);
+
+  // A prompt from the rail is sent once, then cleared so it cannot re-fire on re-render.
+  useEffect(() => {
+    if (!pendingPrompt || thinking) return;
+    void send(pendingPrompt);
+    onPromptConsumed?.();
+    // send is stable for this purpose; re-running on it would resend the same question.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingPrompt]);
 
   async function send(text: string) {
     const message = text.trim();
