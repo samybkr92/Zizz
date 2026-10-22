@@ -5,6 +5,9 @@ import { useMarket, fetchCandles, type Candle } from '../hooks/useMarket';
 import CandleChart from '../components/CandleChart';
 import PairStats from '../components/PairStats';
 import MoversCard from '../components/MoversCard';
+import ConverterPanel from '../components/ConverterPanel';
+import AlertsPanel from '../components/AlertsPanel';
+import { useAlerts } from '../hooks/useAlerts';
 import CurrencyPicker from '../components/CurrencyPicker';
 import MarketDesk from '../components/MarketDesk';
 import TradePanel from '../components/TradePanel';
@@ -53,6 +56,15 @@ export default function Dashboard() {
 
   const mainWallet = market.wallets.find(w => w.currency === main);
 
+  // prices[code] is the USD value of one unit, so a cross is just the ratio.
+  const rateOf = useCallback((base: string, quote: string) => {
+    const a = market.prices[base] ?? 0;
+    const b = market.prices[quote] ?? 0;
+    return a > 0 && b > 0 ? a / b : 0;
+  }, [market.prices]);
+
+  const { alerts, fired, add: addAlert, remove: removeAlert } = useAlerts(rateOf);
+
   /* Chart data follows the selected pair and timeframe, and refreshes with the market. */
   const loadCandles = useCallback(async () => {
     if (chartBase === chartQuote) { setCandles([]); setChartLoading(false); return; }
@@ -83,6 +95,15 @@ export default function Dashboard() {
         at: Date.now(),
       });
     }
+    // Alerts that crossed their level go to the top: they are the only item the account
+    // explicitly asked to be told about.
+    for (const a of fired) {
+      items.unshift({
+        title: `${a.base}/${a.quote} ${a.direction === 'above' ? 'rose to' : 'fell to'} ${fmtRate(a.level)}`,
+        detail: `Your alert on ${a.base}/${a.quote} was triggered.`,
+        at: a.firedAt ?? Date.now(),
+      });
+    }
     const mover = [...market.quotes].sort((a, b) => Math.abs(b.change24h) - Math.abs(a.change24h))[0];
     if (mover) {
       items.push({
@@ -92,7 +113,7 @@ export default function Dashboard() {
       });
     }
     return items;
-  }, [market.trades, market.weeklyUsed, market.weeklyLimit, market.quotes]);
+  }, [market.trades, market.weeklyUsed, market.weeklyLimit, market.quotes, fired]);
 
   const searchHits = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -235,6 +256,12 @@ export default function Dashboard() {
                     onTraded={market.refresh}
                   />
                 </section>
+
+                <ConverterPanel
+                  prices={market.prices}
+                  mainCurrency={main}
+                  onTrade={(f, t) => seedTrade(f, t)}
+                />
               </div>
 
               <div className={styles.colRight}>
@@ -250,6 +277,12 @@ export default function Dashboard() {
                   quotes={market.quotes}
                   ready={market.ready}
                   onPick={(base, quote) => openChart(base, quote)}
+                />
+                <AlertsPanel
+                  alerts={alerts}
+                  rateOf={rateOf}
+                  onAdd={addAlert}
+                  onRemove={removeAlert}
                 />
               </div>
             </div>

@@ -28,6 +28,27 @@ export default function ActivityView({
   const lastFill = trades[0];
   const avgFill = trades.length ? volume / trades.length : 0;
 
+  /** Download the fills as CSV, built in the browser from the records already loaded. */
+  function exportCsv() {
+    const head = ['executed_at', 'from_currency', 'from_amount', 'to_currency', 'to_amount', 'rate', 'usd_volume'];
+    const rows = trades.map(t => [
+      new Date(t.created_at).toISOString(),
+      t.from_currency, String(t.from_amount),
+      t.to_currency, String(t.to_amount),
+      String(t.rate), String(t.usd_volume),
+    ]);
+    // Quote every field so a value containing a comma cannot shift the columns.
+    const csv = [head, ...rows]
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zizz-trades-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className={styles.grid}>
       <section className={styles.summaryCard}>
@@ -86,7 +107,12 @@ export default function ActivityView({
       <section className={styles.card}>
         <header className={styles.head}>
           <h2 className={styles.title}>Trade history</h2>
-          <span className={styles.count}>{trades.length} {trades.length === 1 ? 'fill' : 'fills'}</span>
+          <div className={styles.headActions}>
+            <span className={styles.count}>{trades.length} {trades.length === 1 ? 'fill' : 'fills'}</span>
+            {trades.length > 0 && (
+              <button className={styles.export} onClick={exportCsv}>Export CSV</button>
+            )}
+          </div>
         </header>
 
         {!ready && <p className={styles.muted}>Loading activity</p>}

@@ -104,3 +104,11 @@
 .allocFill { height: 100%; border-radius: 3px; background: #3a3a3a; }
 
 @media (max-width: 700px) { .sumGrid { grid-template-columns: repeat(2, 1fr); } }
+
+.headActions { display: flex; align-items: center; gap: 10px; }
+.export {
+  padding: 5px 10px; border-radius: var(--radius-xs);
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-muted); font-family: inherit; font-size: 11px; cursor: pointer;
+}
+.export:hover { background: #fff; color: #000; border-color: #fff; }
